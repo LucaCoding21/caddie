@@ -16,7 +16,7 @@ const CLARITY_PROJECT_ID = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID;
 const siteUrl = "https://www.caddiecompanion.com";
 
 const description =
-  "Six golf tools in one machined frame. Divot repair, groove brush, ball markers, and more. Built to last, small enough to forget in your pocket. $49.";
+  "Six golf tools in one machined frame. Divot repair, groove brush, ball markers, and more. Built to last, small enough to forget in your pocket. $39.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

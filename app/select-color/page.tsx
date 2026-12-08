@@ -70,7 +70,7 @@ function SelectColorConfigurator() {
     // A Foursome arrival starts with just the Foursome — no loose tool seeded.
     initialFoursome || !initialColor?.variantId ? {} : { [initialColorId]: 1 }
   );
-  // The Foursome line: one of each colour as a single $139 item.
+  // The Foursome line: one of each colour as a single $109 item.
   const [foursomeQty, setFoursomeQty] = useState(initialFoursome ? 1 : 0);
   // When true, the gallery previews the Foursome group shot.
   const [previewFoursome, setPreviewFoursome] = useState(initialFoursome);

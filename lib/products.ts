@@ -19,20 +19,20 @@ export type ProductAddon = {
 // numbers for the upsell nudge and CTA price; Shopify owns the actual discount.
 export const FOUR_PACK = {
   units: 4,
-  priceCents: 13900,
+  priceCents: 10900,
   get savingsCents() {
     return PRODUCT.priceCents * this.units - this.priceCents;
   },
 };
 
 // The Foursome — a real Shopify product, not a discount: one of each colour as
-// a single $139 line item, shipping included. Pitched on the colours rather
+// a single $109 line item, shipping included. Pitched on the colours rather
 // than the math, and kept as its own SKU so its revenue reads separately in
 // Shopify analytics (it exists to test whether it sells).
 export const FOURSOME = {
   id: "foursome",
   title: "Foursome",
-  priceCents: 13900,
+  priceCents: 10900,
   units: 4,
   variantId: "gid://shopify/ProductVariant/51548084601138",
   image: "/golf-multi-tool-colors-on-golf-balls.png",
@@ -41,7 +41,7 @@ export const FOURSOME = {
 
 export const PRODUCT = {
   title: "Caddie Companion",
-  priceCents: 4900,
+  priceCents: 3900,
   currency: "USD",
   materials: [
     "Stainless steel inner shell",

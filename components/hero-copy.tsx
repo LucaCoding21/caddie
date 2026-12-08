@@ -50,7 +50,7 @@ export default function HeroCopy() {
               <span className="text-white/40" aria-hidden>
                 ·
               </span>
-              <span className="tabular-nums">$49</span>
+              <span className="tabular-nums">$39</span>
             </span>
             {/* Free-shipping nudge — desktop carries this inside the header
                 pill, which is hidden on mobile, so tuck it into the CTA. */}

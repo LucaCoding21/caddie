@@ -32,7 +32,7 @@ export function ProductPill() {
         </span>
         {/* Price tucked inside the button, to the right of the label. */}
         <span className="hidden tabular-nums font-semibold text-white sm:inline">
-          $49
+          $39
         </span>
       </Link>
     </div>
