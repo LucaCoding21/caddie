@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 
@@ -21,9 +21,10 @@ const ITEMS = [
  * staggered, echoing the hero/anatomy line reveals.
  *
  * `light` mirrors the header logo's color logic: white over the dark hero and
- * [data-nav-dark] sections, dark over light ones.
+ * [data-nav-dark] sections, dark over light ones. `cta` swaps the buy link for
+ * another action (the V2 page reserves instead of ordering).
  */
-export function MobileMenu({ light }: { light: boolean }) {
+export function MobileMenu({ light, cta }: { light: boolean; cta?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -128,15 +129,17 @@ export function MobileMenu({ light }: { light: boolean }) {
               block right under the links, in easy thumb reach. Rides the same
               masked rise as the links above it. */}
           <div className="overflow-hidden py-1 mt-6">
-            <Link
-              href="/select-color"
-              onClick={close}
-              className="menu-link flex w-full items-center justify-center gap-3 rounded-full bg-accent py-4 font-inter text-lg font-semibold text-white transition-colors active:bg-accent-hover"
-            >
-              Order now
-              <span className="font-normal text-white/70">·</span>
-              <span className="tabular-nums font-medium text-white/90">$39</span>
-            </Link>
+            {cta ?? (
+              <Link
+                href="/select-color"
+                onClick={close}
+                className="menu-link flex w-full items-center justify-center gap-3 rounded-full bg-accent py-4 font-inter text-lg font-semibold text-white transition-colors active:bg-accent-hover"
+              >
+                Order now
+                <span className="font-normal text-white/70">·</span>
+                <span className="tabular-nums font-medium text-white/90">$39</span>
+              </Link>
+            )}
           </div>
         </nav>
 

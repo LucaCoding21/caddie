@@ -64,7 +64,8 @@ export default function DiscountPopup() {
     } catch {
       // Private mode / storage disabled — fail open, just show once per load.
     }
-    if (seen) return;
+    // V2 drafts: these codes don't apply to a $1 reservation.
+    if (seen || window.location.pathname.startsWith("/drafts")) return;
 
     let done = false;
     const trigger = () => {
