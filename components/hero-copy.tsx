@@ -16,12 +16,12 @@ import { AVERAGE_RATING, REVIEW_COUNT } from "@/lib/reviews";
 // touching the LCP.
 export default function HeroCopy() {
   return (
-    <div className="relative z-10 flex flex-1 flex-col justify-center bg-[#fafaf7] px-6 sm:min-h-svh sm:flex-row sm:items-end sm:justify-end sm:bg-transparent sm:px-16 sm:pb-16">
+    <div className="relative z-10 flex flex-1 flex-col justify-center bg-[#fafaf7] px-6 sm:min-h-svh sm:portrait:min-h-[75svh] sm:flex-row sm:items-end sm:justify-end sm:bg-transparent sm:px-16 sm:pb-16">
       <div className="w-full text-center sm:w-auto sm:text-right">
         {/* No entrance animation on the H1 — it must paint with first HTML.
             Anything that hides or masks it (opacity 0, clip, translate behind a
             mask) delays LCP by the full animation + JS download time. */}
-        <h1 className="font-brand font-bold uppercase text-zinc-900 sm:text-white text-4xl min-[420px]:text-5xl sm:text-6xl md:text-7xl lg:text-8xl leading-[0.95] tracking-tight">
+        <h1 className="font-brand font-bold uppercase text-zinc-900 sm:text-white text-4xl min-[420px]:text-5xl min-[40rem]:text-[min(6.6vw,3.75rem)] sm:text-6xl md:text-7xl lg:text-8xl leading-[0.95] tracking-tight">
           6-in-1 Golf Multi-Tool
         </h1>
         <p className="hero-rise hero-rise-tagline mt-4 text-zinc-600 sm:text-white text-xl md:text-2xl font-normal tracking-wide sm:[text-shadow:0_1px_8px_rgba(0,0,0,0.5)]">
@@ -43,7 +43,7 @@ export default function HeroCopy() {
         <div className="hero-rise hero-rise-cta mt-6 sm:hidden">
           <Link
             href="/select-color"
-            className="flex w-full flex-col items-center gap-0.5 rounded-xl bg-accent px-5 py-3 text-white shadow-[0_8px_24px_-8px_rgba(0,0,0,0.5)] transition-colors active:bg-accent-hover"
+            className="mx-auto flex w-full max-w-[26rem] flex-col items-center gap-0.5 rounded-xl bg-accent px-5 py-3 text-white shadow-[0_4px_14px_-6px_rgba(0,0,0,0.18)] transition-colors active:bg-accent-hover"
           >
             <span className="flex items-center gap-2 text-base font-medium">
               Order now

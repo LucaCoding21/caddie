@@ -1,0 +1,24 @@
+{% comment %}
+  V2 note for the Order confirmation email.
+  Shopify admin > Settings > Notifications > Customer notifications > Order confirmation > Edit code.
+  Keep a copy of the current code first. Paste this just above the footer, then use Preview.
+  It stays out of emails for the $1 reservation itself: that product's name must contain "reservation".
+{% endcomment %}
+{% assign has_v2 = false %}
+{% for line in line_items %}
+  {% assign line_name = line.title | downcase %}
+  {% if line_name contains 'reservation' %}{% assign has_v2 = true %}{% endif %}
+{% endfor %}
+{% unless has_v2 %}
+<!-- v2 start -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:40px 0 0;border-top:1px solid #e5e5e5;">
+  <tr><td align="center" style="padding:40px 0 0;">
+    <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
+      <tr><td><a href="https://www.caddiecompanion.com/v2?utm_source=shopify&utm_medium=email&utm_campaign=v2_order_email"><img src="https://www.caddiecompanion.com/v2/email-photo.jpg" alt="V2 beside a golf glove, a ball and two tees" width="560" style="display:block;margin:0 auto;width:100%;max-width:560px;height:auto;border:0;"></a></td></tr>
+      <tr><td align="center" style="padding:26px 0 0;"><h2 style="margin:0;font-size:24px;line-height:1.2;font-weight:600;color:#111111;">We're making a slimmer one.</h2><p style="margin:8px 0 0;font-size:16px;line-height:1.5;color:#555555;">Reserve V2 for $1, refundable until you order.</p></td></tr>
+      <tr><td align="center" style="padding:22px 0 0;"><a href="https://www.caddiecompanion.com/v2?utm_source=shopify&utm_medium=email&utm_campaign=v2_order_email" style="display:inline-block;background:#111111;color:#ffffff;font-size:16px;font-weight:600;line-height:48px;padding:0 26px;border-radius:4px;text-decoration:none;">Reserve yours for $1</a></td></tr>
+    </table>
+  </td></tr>
+</table>
+<!-- v2 end -->
+{% endunless %}

@@ -1,120 +1,91 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import { useBuild } from "@/components/v2/build";
-import { Chevron, OpenCaption, nick, useWide } from "@/components/v2/buy-box/shared";
-import type { ToolState, V2Engine } from "@/components/v2/engine";
-import { ReserveButton } from "@/components/v2/parts";
-import { V2_TOOLS } from "@/lib/v2";
+import { ITEMS, nick } from "@/components/v2/buy-box/shared";
+import type { ToolId } from "@/lib/v2";
 
-const PRESS = "cursor-pointer touch-manipulation transition-[background-color,transform] duration-150 active:scale-[.97] motion-reduce:transition-none";
+const ORDER: ("all" | ToolId)[] = ["all", "opener", "divot", "marker", "brush", "spike", "cleat", "cigar", "clip"];
+const ALL = "Everything out";
 
-/** What slips out while the tool is shut, one per turn. */
-const PEEKS: Partial<ToolState>[] = [{ divot: 0.55 }, { cleat: 0.8 }, { marker: 0.8 }, { brush: 0.15 }];
-const BEAT = 950;
+/** A strip of small close-ups. Pressing one moves the 3D view in on that tool, with its
+    name and one line above the strip. The first tile, or pressing a chosen one again,
+    shows every tool out at once. The strip fades out where there is more to see, and
+    slides to centre the chosen tile, so the next ones are always within reach. */
+export default function ToolControls({ ready }: { ready: boolean }) {
+  const { action, toggle, setAction } = useBuild();
+  const row = useRef<HTMLDivElement>(null);
+  /** Which sides have more to see. */
+  const [more, setMore] = useState({ left: false, right: true });
 
-type Props = {
-  engine: V2Engine | null;
-  /** Everything out at once: what the first press shows. */
-  fan: boolean;
-  setFan: (on: boolean) => void;
-};
+  const tool = ITEMS.find((t) => t.id === action);
+  const now = tool
+    ? { id: tool.id, name: nick(tool.id), how: tool.how }
+    : ready && !action
+      ? { id: "all", name: ALL, how: "Pick one to see it up close." }
+      : null;
+  const at = ORDER.findIndex((id) => id === now?.id);
 
-/** One button that never moves. Its words change, so all eight can be opened
-    without going looking, and it ends on the reservation. */
-export default function OneButton({ engine, fan, setFan }: Props) {
-  const { action, setAction } = useBuild();
-  const at = V2_TOOLS.findIndex((t) => t.id === action);
-  const [done, setDone] = useState(false);
-  if (done && (action || fan)) setDone(false);
-
-  const step = (by: number) => {
-    const to = V2_TOOLS[at + by];
-    setFan(!to && by < 0 && at === 0);
-    setAction(to?.id ?? null);
-    if (!to && by > 0) setDone(true);
-  };
+  // Runs for taps on the model too, not just on the strip.
+  useEffect(() => {
+    const r = row.current;
+    const tile = r?.children[at] as HTMLElement | undefined;
+    if (!r || !tile) return;
+    r.scrollTo({
+      left: tile.offsetLeft + tile.offsetWidth / 2 - r.clientWidth / 2,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  }, [at]);
 
   return (
     <>
-      <OpenCaption />
-      {done && (
-        <p className="hero-rise pointer-events-none absolute left-4 top-4 font-brand text-xl font-medium leading-tight tracking-tight text-black [animation-duration:.45s]! sm:left-7 sm:top-6 sm:text-[1.75rem]">
-          That&apos;s all eight
-        </p>
-      )}
-      <div className="pointer-events-none absolute inset-x-0 bottom-5 flex flex-col items-center gap-3 *:pointer-events-auto sm:bottom-8 sm:gap-5">
-        {done ? (
-          <>
-            <ReserveButton className="h-14 w-60 rounded-full! text-[17px]!" />
-            <button type="button" onClick={() => setFan(true)} className="-my-1 h-10 cursor-pointer font-inter text-[15px] font-medium text-black underline underline-offset-4">See them again</button>
-          </>
-        ) : at >= 0 || (fan && !action) ? (
-          <>
-            {at >= 0 && (
-              <div className="flex flex-col items-center gap-2.5">
-                <p className="font-inter text-[15px] font-medium leading-none tabular-nums text-black">{at + 1} of 8</p>
-                <span aria-hidden className="block h-[3px] w-28 overflow-hidden rounded-full bg-black/15 sm:w-40">
-                  <span className="block h-full origin-left rounded-full bg-black transition-transform duration-300 motion-reduce:transition-none" style={{ transform: `scaleX(${(at + 1) / 8})` }} />
-                </span>
-              </div>
-            )}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => (at < 0 ? setFan(false) : step(-1))}
-                aria-label={at < 0 ? "Fold it" : at ? `Back to the ${nick(V2_TOOLS[at - 1].id).toLowerCase()}` : "Back to all eight"}
-                className={`${PRESS} absolute right-full top-1 mr-2 grid h-12 w-12 place-items-center rounded-full bg-white text-black shadow-[0_1px_4px_rgba(17,17,17,.22)] hover:bg-zinc-100 sm:mr-3`}
-              >
-                <Chevron className="rotate-180" />
-              </button>
-              {/* Takes over from the button that was just pressed, so a keyboard keeps its place. */}
-              <button type="button" autoFocus={fan} onClick={() => step(1)} className={`${PRESS} inline-flex h-14 w-60 items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-black pl-7 pr-5 font-inter text-[17px] font-medium text-white hover:bg-zinc-800`}>
-                {at < 7 ? `Next: ${nick(V2_TOOLS[at + 1].id).toLowerCase()}` : "Finish"} <Chevron className="shrink-0" />
-              </button>
+      <div className="pointer-events-none absolute inset-x-4 bottom-4 z-10 flex flex-col items-start sm:inset-x-7 sm:bottom-7">
+        <div aria-live="polite">
+          {now && (
+            <div key={now.id} className="hero-rise pb-3 [animation-duration:.45s]!">
+              <p className="font-brand text-[15px] font-semibold leading-tight tracking-tight text-black sm:text-base">{now.name}</p>
+              <p className="mt-1 font-inter text-xs leading-snug text-zinc-600 sm:text-[13px]">{now.how}</p>
             </div>
-          </>
-        ) : (
-          // Flag and brush swaps are opened by tapping the model, outside the count.
-          !action && <Peek engine={engine} go={() => setFan(true)} />
-        )}
+          )}
+        </div>
+        <div
+          ref={row}
+          role="group"
+          aria-label="Choose a tool"
+          onScroll={(e) => {
+            const r = e.currentTarget;
+            const left = r.scrollLeft > 4;
+            const right = r.scrollLeft + r.clientWidth < r.scrollWidth - 4;
+            if (left !== more.left || right !== more.right) setMore({ left, right });
+          }}
+          style={{
+            maskImage: `linear-gradient(to right, ${more.left ? "transparent" : "black"}, black 2rem, black calc(100% - 2rem), ${more.right ? "transparent" : "black"})`,
+          }}
+          className="pointer-events-auto relative flex w-[15.75rem] gap-1.5 overflow-x-auto overscroll-x-contain [scrollbar-width:none] sm:w-[16.25rem] sm:gap-2"
+        >
+          {ORDER.map((id, i) => (
+            <button
+              key={id}
+              type="button"
+              aria-label={id === "all" ? ALL : nick(id)}
+              aria-pressed={i === at}
+              title={id === "all" ? ALL : nick(id)}
+              onClick={() => (id === "all" ? setAction(null) : toggle(id))}
+              className="group relative h-11 w-11 shrink-0 cursor-pointer transition-[scale] duration-150 active:scale-[.93] motion-reduce:transition-none touch-manipulation overflow-hidden rounded-lg bg-white after:absolute after:inset-0 after:rounded-lg after:ring-inset after:ring-zinc-400 focus-visible:after:ring-2 aria-pressed:after:ring-1 not-aria-pressed:hover:after:ring-1 not-aria-pressed:hover:after:ring-zinc-300"
+            >
+              <Image
+                src={`/v2/thumb-${id === "all" ? "every" : id}.webp`}
+                alt=""
+                width={192}
+                height={192}
+                sizes="44px"
+                className={`h-full w-full object-cover transition-[opacity,scale] duration-300 group-hover:scale-105 group-hover:opacity-100 group-aria-pressed:opacity-100 motion-reduce:transition-none ${at < 0 ? "" : "opacity-75"}`}
+              />
+            </button>
+          ))}
+        </div>
       </div>
     </>
-  );
-}
-
-/** The tool can't quite stay shut. A different part slips out each time, and the
-    arrow kicks with it. Stands still for people who asked for less motion. */
-function Peek({ engine, go }: { engine: V2Engine | null; go: () => void }) {
-  const still = useWide("(prefers-reduced-motion: reduce)");
-  const [beat, setBeat] = useState(0);
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    if (still) return;
-    const t = setInterval(() => setBeat((n) => n + 1), BEAT);
-    return () => clearInterval(t);
-  }, [still]);
-
-  const out = near || beat % 3 === 2;
-  const part = out ? PEEKS[Math.floor(beat / 3) % PEEKS.length] : null;
-  useEffect(() => {
-    if (!engine || !part) return;
-    engine.peek(part);
-    return () => engine.peek({});
-  }, [engine, part]);
-
-  return (
-    <button
-      type="button"
-      onClick={go}
-      onPointerEnter={(e) => setNear(e.pointerType === "mouse")}
-      onPointerLeave={() => setNear(false)}
-      className={`${PRESS} flex h-16 items-center gap-5 rounded-full bg-black pl-8 pr-2 font-inter text-lg font-medium text-white shadow-[0_10px_24px_-10px_rgba(0,0,0,.6)]`}
-    >
-      See what&apos;s inside
-      <span aria-hidden className={`grid h-12 w-12 place-items-center rounded-full bg-white text-black transition-transform duration-300 ease-[cubic-bezier(.3,1.7,.5,1)] motion-reduce:transition-none ${out ? "translate-x-1 scale-110" : ""}`}>
-        <Chevron className="h-5! w-5!" />
-      </span>
-    </button>
   );
 }

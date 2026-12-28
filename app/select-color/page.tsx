@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import SiteHeader from "@/components/site-header";
 import Faq from "@/components/faq";
+import V2AfterBuy from "@/components/v2-after-buy";
 import { Stars } from "@/components/reviews";
 import { FOUR_PACK, FOURSOME, PRODUCT } from "@/lib/products";
 import FourPackUpsell from "@/components/four-pack-upsell";
@@ -759,6 +760,7 @@ function SelectColorConfigurator() {
         page (shared from lib/faqs.ts), so buyers can settle questions without
         leaving the buy flow. */}
     <Faq />
+    <V2AfterBuy />
     </>
   );
 }

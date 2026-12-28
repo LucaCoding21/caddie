@@ -64,12 +64,13 @@ export default function DiscountPopup() {
     } catch {
       // Private mode / storage disabled — fail open, just show once per load.
     }
-    // V2 drafts: these codes don't apply to a $1 reservation.
-    if (seen || window.location.pathname.startsWith("/drafts")) return;
+    // V2 pages: these codes don't apply to a $1 reservation.
+    const onV2 = () => /^\/(v2|drafts)(\/|$)/.test(window.location.pathname);
+    if (seen || onV2()) return;
 
     let done = false;
     const trigger = () => {
-      if (done) return;
+      if (done || onV2()) return;
       done = true;
       window.clearTimeout(timer);
       document.removeEventListener("mouseout", onExitIntent);

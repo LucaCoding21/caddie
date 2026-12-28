@@ -17,6 +17,12 @@ type Props = {
   rest?: Partial<Pose>;
   /** Parts to leave out while nothing is chosen. */
   idle?: Partial<ToolState>;
+  /** Tighter framing for single parts, over the engine's own. */
+  frames?: Partial<Record<ActionId, Partial<Pose>>>;
+  /** Opens a different thing than the part that was tapped. */
+  alias?: Partial<Record<ActionId, ActionId>>;
+  /** Told what the mouse is over, in place of the built-in name tag. */
+  onHover?: (id: ActionId | null) => void;
   shift?: [number, number];
   zoom?: number;
   sway?: number;
@@ -40,6 +46,9 @@ export default function Tool3D({
   options,
   rest,
   idle,
+  frames,
+  alias,
+  onHover,
   shift,
   zoom = 1,
   sway = 0,
@@ -112,8 +121,10 @@ export default function Tool3D({
       if (engineRef.current !== e) return;
       e.show(action, { ...m.REST, ...live.current.rest });
       if (idle && !action) e.peek(idle);
+      const frame = action && frames?.[action];
+      if (frame) e.target.pose = { ...e.target.pose, ...frame };
     });
-  }, [action, interactive, state, idle, rest?.yaw, rest?.pitch]);
+  }, [action, interactive, state, idle, frames, rest?.yaw, rest?.pitch]);
 
   const [sx, sy] = shift ?? [0, 0];
   useEffect(() => {
@@ -136,6 +147,11 @@ export default function Tool3D({
     t.style.transform = `translate(${x - b.left}px, ${y - b.top - 18}px) translate(-50%, -100%)`;
   };
 
+  const under = (e: V2Engine, x: number, y: number) => {
+    const hit = e.pick(x, y);
+    return hit && (alias?.[hit] ?? hit);
+  };
+
   // Drag to turn, tap to open.
   const press = useRef<{ x: number; y: number; moved: number } | null>(null);
   const handlers = interactive
@@ -152,9 +168,10 @@ export default function Tool3D({
           const p = press.current;
           if (!p) {
             if (ev.pointerType === "mouse") {
-              const hit = e.pick(ev.clientX, ev.clientY);
+              const hit = under(e, ev.clientX, ev.clientY);
               ev.currentTarget.style.cursor = hit ? "pointer" : "grab";
-              hint(hit, ev.clientX, ev.clientY);
+              if (!onHover) hint(hit, ev.clientX, ev.clientY);
+              else onHover(hit);
             }
             return;
           }
@@ -178,12 +195,12 @@ export default function Tool3D({
           e.held = false;
           e.wake();
           if (p && p.moved <= 6) {
-            const hit: ActionId | null = e.pick(ev.clientX, ev.clientY);
+            const hit = under(e, ev.clientX, ev.clientY);
             hint(null);
             if (hit) toggle(hit);
           }
         },
-        onPointerLeave: () => hint(null),
+        onPointerLeave: () => (onHover ? onHover(null) : hint(null)),
         onPointerCancel: () => {
           press.current = null;
           if (engineRef.current) engineRef.current.held = false;

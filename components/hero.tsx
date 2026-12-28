@@ -68,13 +68,16 @@ export default function Hero() {
         {...({ imageSrcSet: landscapeSrcSet, imageSizes: "100vw" } as any)}
         media="(orientation: landscape)"
       />
-      <section className="sticky top-0 h-svh w-full overflow-hidden bg-black max-sm:flex max-sm:flex-col">
+      <section className="sticky top-0 h-svh w-full overflow-hidden bg-black max-sm:flex max-sm:flex-col sm:portrait:h-[75svh]">
       {/* Media frame. Desktop: full-bleed behind the overlay copy, as ever.
           Mobile: the 16:9 video in a full-viewport portrait frame kept only the
           middle third of every shot — whole seconds of empty turf — so it gets
           the top 45svh (a mild ~1.15:1 crop) with the copy on a solid panel
-          below instead of over the footage. */}
-      <div className="relative max-sm:h-[45svh] max-sm:shrink-0 sm:absolute sm:inset-0">
+          below instead of over the footage. A tablet held upright has room to
+          spare, so the footage takes everything the copy (19rem) doesn't need, up
+          to 64svh. A 1024px+ screen held upright gets a shorter hero, or the
+          full-height crop keeps only a blurry sliver of each shot. */}
+      <div className="relative h-[45svh] shrink-0 min-[40rem]:h-[min(64svh,100svh-19rem)] sm:absolute sm:inset-0 sm:h-auto">
       {/* Blurred placeholders — one per orientation, so the right preview paints
           instantly behind the hero while it downloads. */}
       <div

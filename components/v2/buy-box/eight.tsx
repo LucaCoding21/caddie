@@ -1,38 +1,21 @@
 "use client";
 
 import Image from "next/image";
+import { MapLabel } from "@/components/v2/buy-box/map-labels";
 import { useEffect, useRef, useState, type ComponentType, type CSSProperties } from "react";
+import { DOES, STOPS, USE } from "@/components/v2/buy-box/places";
+import { ToolSlider } from "@/components/v2/buy-box/tools-phone";
 import { Chevron, nick, useWide } from "@/components/v2/buy-box/shared";
 import { V2_TOOLS, type ToolId } from "@/lib/v2";
 
-/* Five takes on one idea: show the place each tool gets used, not the tool. In
-   every one, "See it open" opens that tool on the live model up the page. */
+/* The page uses two of these: FromAbove (the places) and TwoByFour (the tools). The
+   other four are earlier takes on the same idea, kept in EIGHT_DRAFTS but not shown. */
 
 type Props = { open: (id: ToolId) => void };
 const tool = (id: ToolId) => V2_TOOLS.find((t) => t.id === id)!;
-const H2 = "text-balance font-brand text-4xl font-medium leading-[1.05] tracking-tight text-black sm:text-6xl";
+const H2 = "text-balance font-brand text-4xl font-semibold leading-[1.05] tracking-tight text-black sm:text-6xl";
 const WRAP = "mx-auto max-w-[1440px] px-5 pt-24 sm:px-8 sm:pt-40";
 const TITLE = "Where you'll reach for it";
-
-/** The four places. `x` is how far along the aerial each one sits, in percent. */
-const STOPS: { place: string; ids: [ToolId, ToolId]; x: number; y: number }[] = [
-  { place: "On the tee", ids: ["cleat", "clip"], x: 5.6, y: 51 },
-  { place: "In the fairway", ids: ["brush", "spike"], x: 35.5, y: 53 },
-  { place: "On the green", ids: ["divot", "marker"], x: 67.5, y: 46 },
-  { place: "At the turn", ids: ["opener", "cigar"], x: 88.6, y: 47.5 },
-];
-
-/** Every tool, doing its job. `pos` keeps the action in frame when a tall crop cuts the sides. */
-const USE: Record<ToolId, { src: string; alt: string; pos: string }> = {
-  cleat: { src: "/v2/photo-cleat.webp", alt: "V2's two steel prongs turning a spike on a golf shoe", pos: "58% 50%" },
-  clip: { src: "/v2/photo-bag.webp", alt: "V2 clipped to a canvas golf bag", pos: "50% 55%" },
-  brush: { src: "/v2/photo-brush.webp", alt: "V2's club brush cleaning mud off a wedge", pos: "50% 50%" },
-  spike: { src: "/v2/photo-groove.webp", alt: "The steel point on V2's brush scraping dirt out of a wedge groove", pos: "62% 50%" },
-  divot: { src: "/v2/photo-divot.webp", alt: "V2's divot fork lifting a pitch mark on a green", pos: "50% 60%" },
-  marker: { src: "/v2/photo-marker.webp", alt: "V2's steel ball marker going down behind a ball", pos: "36% 60%" },
-  opener: { src: "/v2/photo-opener.webp", alt: "V2's bottle opener lifting a cap on a clubhouse terrace", pos: "48% 50%" },
-  cigar: { src: "/v2/photo-cigar.webp", alt: "A cigar set through V2's cutter", pos: "52% 50%" },
-};
 
 function SeeOpen({ id, open, className = "" }: Props & { id: ToolId; className?: string }) {
   return (
@@ -52,145 +35,229 @@ function Close({ id, className, sizes = "96px" }: { id: ToolId; className: strin
   return <Image src={`/v2/use-${id}.webp`} alt="" width={320} height={320} sizes={sizes} className={`shrink-0 rounded-lg object-cover ${className}`} />;
 }
 
-/** The tool at work, its name, and the moment. */
-function ToolRow({ id, open }: Props & { id: ToolId }) {
+/* --------------------------------------------------------------- 1. Two by four */
+
+/** Each tool on its own, and the photo of it at work once you point at it. A press opens
+    it on the live model. Fingers can't hover, so a tap swaps the photo in and out. Phones
+    get ToolSlider instead, with the photos showing from the start. */
+export function TwoByFour({ open }: Props) {
+  const [on, setOn] = useState<ToolId | null>(null);
   return (
-    <button type="button" onClick={() => open(id)} className="group -mx-2 flex w-[calc(100%+1rem)] cursor-pointer items-center gap-2.5 rounded-xl p-2 text-left font-inter transition-colors hover:bg-[#eef0f1] sm:gap-4">
-      <Close id={id} className="h-12 w-12 sm:h-19 sm:w-19" />
-      <span className="min-w-0 leading-snug">
-        <span className="block text-base font-medium text-black sm:text-lg">{nick(id)}</span>
-        <span className="block text-[13px] text-zinc-600 sm:text-[15px]">{tool(id).when}</span>
-      </span>
-    </button>
+    <section className="mx-auto max-w-[1400px] px-5 pt-16 min-[40rem]:px-10 min-[40rem]:pt-28 sm:px-5 sm:pt-44">
+      <h2 data-rise className="text-balance text-center font-brand text-[1.625rem] font-semibold leading-[1.1] tracking-tight text-black sm:text-[2.25rem]">What&apos;s on it</h2>
+      <p data-rise className="mt-2.5 text-balance text-center font-inter text-base text-zinc-600 sm:hidden">The stuff you always end up borrowing.</p>
+      <ToolSlider className="mt-8 sm:hidden" />
+      <p className="mt-3 hidden text-center font-inter text-[17px] text-zinc-600 sm:block">
+        <span className="pointer-coarse:hidden">Point at one to see it in action.</span>
+        <span className="hidden pointer-coarse:inline">Tap one to see it in action.</span>
+      </p>
+      <ul data-rise-group className="mt-16 hidden grid-cols-4 gap-6 sm:grid">
+        {V2_TOOLS.map(({ id }) => {
+          const seen = on === id;
+          const fade = "transition-opacity duration-200 ease-out motion-reduce:transition-none";
+          return (
+            <li key={id}>
+              <button
+                type="button"
+                onPointerEnter={(e) => { if (e.pointerType === "mouse") setOn(id); }}
+                onPointerLeave={(e) => { if (e.pointerType === "mouse") setOn(null); }}
+                onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) setOn(id); }}
+                onBlur={() => setOn(null)}
+                onClick={(e) => {
+                  if ((e.nativeEvent as PointerEvent).pointerType === "touch") setOn(seen ? null : id);
+                  else open(id);
+                }}
+                className="relative block aspect-square w-full cursor-pointer touch-manipulation overflow-hidden rounded-md bg-[#f4f5f6] text-left font-inter sm:aspect-[8/7]"
+              >
+                <Image src={`/v2/right-${id}.webp`} alt="" fill sizes="(min-width: 1024px) 330px, 50vw" className={`object-cover object-[50%_40%] ${id === "cigar" ? "-translate-y-[9%]" : ""}`} />
+                <span className={`absolute inset-0 ${fade} ${seen ? "opacity-100" : "opacity-0"}`}>
+                  <Image src={USE[id].src} alt="" fill sizes="(min-width: 1024px) 330px, 50vw" style={{ objectPosition: USE[id].pos }} className={`object-cover transition-[scale] duration-500 ease-out motion-reduce:transition-none ${seen ? "scale-100" : "scale-[1.06]"}`} />
+                  <span className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-black/70 to-transparent" />
+                </span>
+                {/* The name slides up to make room for the line under it. */}
+                <span className="absolute inset-x-3 bottom-3 leading-snug sm:inset-x-5 sm:bottom-4">
+                  <span className={`block text-[15px] font-medium transition-colors duration-200 motion-reduce:transition-none sm:text-[17px] ${seen ? "text-white" : "text-black"}`}>{nick(id)}</span>
+                  <span className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${seen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+                    <span className="overflow-hidden text-[13px] text-white/90 sm:text-sm">{DOES[id]}</span>
+                  </span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
-/* --------------------------------------------------------------- 1. From above */
+/* --------------------------------------------------------------- 2. From above */
 
-const LIGHT = (x: number, y: number) => `radial-gradient(circle at ${x}% ${y}%, transparent 0, transparent 9%, rgba(8,14,8,.62) 24%)`;
+/* The map is drawn larger than its frame, and each place moves it so that place sits
+   beside the panel. Sizes are in container units, so it holds on resize. */
 
-/** The hole, photographed from a drone. Four places, each with its two tools under it. */
-function FromAbove({ open }: Props) {
-  const [on, setOn] = useState<number | null>(null);
+/** The panel's width, held back on a short map so it always fits. It sits 2.5rem from the
+    left, and `--h` is the map's height. */
+const PANEL = "min(50cqw, 44rem, 2 * var(--h) - 27rem)";
+/** `hole-above` is the aerial with more grass and trees round it: 1154px on the left, 110px
+    above and below. Each place stops halfway between the panel and the right edge. */
+const WIDE = { w: "max(247.1cqw, 429.3cqh)", ratio: 4040 / 944, focus: `(100cqw + 2.5rem + ${PANEL}) / 2` };
+/** Where each place really is around its spot, for the labels; see map-labels.tsx. */
+const FRAMES = [
+  { x: 0, y: 0, w: 220, h: 160 },
+  { x: 0, y: 0, w: 300, h: 220 },
+  { x: 52, y: 12, w: 350, h: 290 },
+  { x: 90, y: -36, w: 310, h: 320 },
+];
+const spot = (s: (typeof STOPS)[number]) => ({ x: (s.x * 21.72 + 1154) / 4040, y: (s.y * 7.24 + 110) / 944 });
+
+/** The map on a wide screen, labelled at the current place.  */
+function HoleMap({ on, seen }: { on: number; seen: boolean }) {
+  const { w, ratio, focus } = WIDE;
+  const at = spot(STOPS[on]);
+  const move = `translate(clamp(100cqw - ${w}, ${focus} - ${at.x} * ${w}, 0px), clamp(100cqh - ${w} / ${ratio}, 50cqh - ${at.y} * ${w} / ${ratio}, 0px))`;
   return (
-    <section className={WRAP}>
-      <h2 className={H2}>{TITLE}</h2>
-
-      <div className="mt-14 hidden sm:block">
-        <div className="relative aspect-[3/1] overflow-hidden rounded-xl">
-          <Image src="/v2/hole-air.webp" alt="A golf hole from above, from the tee to the clubhouse" fill sizes="(min-width: 1440px) 1376px, 100vw" className="object-cover" />
-          {STOPS.map((s, i) => (
-            <div key={s.place} aria-hidden style={{ background: LIGHT(s.x, s.y) }} className={`absolute inset-0 transition-opacity duration-300 ${on === i ? "opacity-100" : "opacity-0"}`} />
-          ))}
-          <svg aria-hidden viewBox="0 0 2172 724" className="absolute inset-0 h-full w-full" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round">
-            <path d="M122 369Q450 150 771 384M771 384Q1130 130 1466 333" strokeDasharray="1 13" />
-          </svg>
-          {STOPS.map((s, i) => (
-            <span key={s.place} aria-hidden style={{ left: `${s.x}%`, top: `${s.y}%` }} className="absolute bottom-0 w-px -translate-x-1/2 bg-white">
-              <span className={`absolute left-1/2 top-0 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white transition-colors ${on === i ? "bg-accent" : "bg-black"}`} />
-            </span>
-          ))}
-        </div>
-        <ol className="grid grid-cols-4">
-          {STOPS.map((s, i) => (
-            <li key={s.place} onMouseEnter={() => setOn(i)} onMouseLeave={() => setOn(null)} onFocus={() => setOn(i)} onBlur={() => setOn(null)} className="relative pr-6 pt-10">
-              {/* The pin's line carries on out of the photo to the words. */}
-              <span aria-hidden style={{ left: `${(s.x - i * 25) * 4}%` }} className="absolute top-0 h-7 w-px -translate-x-1/2 bg-black/40" />
-              <span aria-hidden className={`absolute left-0 right-6 top-7 h-px transition-colors ${on === i ? "bg-black" : "bg-black/40"}`} />
-              <h3 className="mb-3 font-brand text-[1.75rem] font-medium leading-tight tracking-tight text-black">{s.place}</h3>
-              {s.ids.map((id) => <ToolRow key={id} id={id} open={open} />)}
-            </li>
-          ))}
-        </ol>
+    <div data-settle className="absolute inset-0 overflow-hidden [container-type:size]">
+      <div className="absolute left-0 top-0 transition-transform duration-1000 ease-[cubic-bezier(.45,0,.15,1)] motion-reduce:transition-none" style={{ width: w, aspectRatio: ratio, transform: move }}>
+        <Image src="/v2/hole-above.webp" alt="A golf hole from above, from the tee to the clubhouse" fill sizes="247vw" className="object-cover" />
       </div>
+      {seen && <MapLabel key={on} left={`calc(${focus})`} unit={`calc(${w} / 4040)`} place={STOPS[on].place} {...FRAMES[on]} />}
+    </div>
+  );
+}
 
-      {/* Phones play the hole down the page. */}
-      <div className="mt-9 grid grid-cols-[25%_1fr] sm:hidden">
-        <div className="relative -ml-5 min-h-[42rem] overflow-hidden rounded-r-xl">
-          <Image src="/v2/hole-air-tall.webp" alt="A golf hole from above, from the tee to the clubhouse" fill sizes="50vw" className="object-cover" />
-          <svg aria-hidden viewBox="0 0 100 736" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round">
-            <path vectorEffect="non-scaling-stroke" d="M50 41Q92 150 48 261M48 261Q92 380 53 497" strokeDasharray=".1 7" />
-          </svg>
-          {STOPS.map((s) => (
-            <span key={s.place} aria-hidden style={{ top: `${s.x}%`, left: `${100 - s.y}%` }} className="absolute right-0 h-px bg-white">
-              <span className="absolute left-0 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-[2.5px] border-white bg-black" />
-            </span>
-          ))}
+const SAYS = "There's something for every part of the round.";
+
+/** The hole from above, one place at a time, with the two tools you'd use there. Wide screens
+    only: on phones the places are written on the photos in ToolSlider. */
+export function FromAbove({ open }: Props) {
+  const [{ on, moved }, setAt] = useState({ on: 0, moved: false });
+  const go = (i: number) => setAt((p) => (p.on === i ? p : { on: i, moved: true }));
+  const step = (by: number) => go((on + by + STOPS.length) % STOPS.length);
+  // The card and the label wait until most of the map is on screen, so their entrance is seen.
+  const map = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    if (!map.current) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        setSeen(true);
+        io.disconnect();
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(map.current);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <section className="mx-auto hidden max-w-[1520px] px-6 pt-20 sm:block">
+      <div style={{ "--w": PANEL } as CSSProperties} className="relative [--h:min(40rem,max(31rem,calc(100svh-9rem)))] [container-type:inline-size]">
+        <div ref={map} data-grow className="relative h-(--h) overflow-hidden rounded-xl [container-type:size]">
+          <HoleMap on={on} seen={seen} />
+
+          {/* One card that never moves, with the title and arrows along its top. The next pair fades in
+              over the last, which goes once it is covered. */}
+          <div className={`${seen ? "card-in" : "motion-safe:opacity-0"} absolute left-10 top-1/2 w-(--w) -translate-y-1/2 overflow-hidden rounded-lg bg-white`}>
+            <div className="flex justify-between px-5 pt-5">
+              <div>
+                <h2 className="font-brand text-[1.75rem] font-semibold leading-tight tracking-tight text-black">{TITLE}</h2>
+                <p className="mt-1 font-inter text-base text-zinc-600">{SAYS}</p>
+              </div>
+              <Arrows step={step} />
+            </div>
+            <div className="grid">
+              {STOPS.map((s, i) => (
+                <div
+                  key={s.place}
+                  inert={on !== i}
+                  data-now={on === i || undefined}
+                  data-in={(seen && on === i) || undefined}
+                  className={`bg-white px-5 pb-5 pt-6 [grid-area:1/1] motion-reduce:transition-none ${on === i ? "z-10 transition-opacity duration-300 ease-out" : "opacity-0 transition-opacity delay-300 duration-0"}`}
+                >
+                  <h3 className="sr-only">{s.place}</h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    {s.ids.map((id) => (
+                      <button key={id} type="button" onClick={() => open(id)} className="group block w-full cursor-pointer text-left font-inter">
+                        <span className="relative block aspect-square w-full overflow-hidden rounded-md">
+                          <Image src={USE[id].src} alt={USE[id].alt} fill sizes="330px" style={{ objectPosition: USE[id].pos }} className="pair-photo object-cover transition-[scale] duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none" />
+                        </span>
+                        <span className="pair-words mt-3 block text-sm font-medium leading-tight text-black">{nick(id)}</span>
+                        <span className="pair-words mt-0.5 block text-pretty text-xs leading-snug text-zinc-600">{tool(id).when}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <p aria-live="polite" className="sr-only">{moved ? STOPS[on].place : ""}</p>
         </div>
-        <ol className="flex flex-col justify-between pl-5">
-          {STOPS.map((s) => (
-            <li key={s.place}>
-              <h3 className="mb-1 font-brand text-[1.35rem] font-medium leading-tight tracking-tight text-black">{s.place}</h3>
-              {s.ids.map((id) => <ToolRow key={id} id={id} open={open} />)}
-            </li>
-          ))}
-        </ol>
       </div>
     </section>
   );
 }
 
-/* ----------------------------------------------------------- 2. Four photos */
+function Arrows({ step }: { step: (by: number) => void }) {
+  return (
+    <div className="flex gap-2">
+      {([["Previous place", -1], ["Next place", 1]] as const).map(([label, by]) => (
+        <button
+          key={label}
+          type="button"
+          aria-label={label}
+          onClick={() => step(by)}
+          className="group/arrow grid h-10 w-10 cursor-pointer touch-manipulation place-items-center rounded-full bg-[#f4f5f6] text-black outline-offset-2 outline-black transition-[background-color,scale] duration-150 hover:bg-zinc-200 focus-visible:outline-2 active:scale-95"
+        >
+          <span className={`transition-[translate] duration-200 ease-out motion-reduce:transition-none ${by < 0 ? "group-hover/arrow:-translate-x-0.5" : "group-hover/arrow:translate-x-0.5"}`}>
+            <Chevron className={by < 0 ? "rotate-180" : ""} />
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
 
-/** Tee, fairway, green, turn. Every tool swaps in the photo of it working. */
-function FourPhotos({ open }: Props) {
-  const [on, setOn] = useState(2);
+/* ----------------------------------------------------------- 3. Four photos */
+
+/** Four moments in a round, two tools each. Tapping a name swaps in its photo. */
+function FourPhotos() {
   const [shown, setShown] = useState<ToolId[]>(STOPS.map((s) => s.ids[0]));
   return (
     <section className="pt-24 sm:pt-40">
-      <h2 className={`${H2} mx-auto max-w-[1440px] px-5 sm:px-8`}>{TITLE}</h2>
-      <ol className="mt-9 flex snap-x snap-mandatory gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:mt-14 sm:h-[min(46rem,82vh)] sm:overflow-visible sm:px-2 [&::-webkit-scrollbar]:hidden">
-        {STOPS.map((s, i) => {
-          const wide = on === i;
-          return (
-            <li
-              key={s.place}
-              onMouseEnter={() => setOn(i)}
-              onFocus={() => setOn(i)}
-              className={`relative aspect-[4/5.6] w-[88%] shrink-0 snap-center overflow-hidden rounded-xl bg-[#1b1c1f] transition-[flex-grow] duration-500 ease-[cubic-bezier(.2,.7,.2,1)] motion-reduce:transition-none sm:aspect-auto sm:w-0 sm:shrink sm:basis-0 ${wide ? "sm:grow-[1.9]" : "sm:grow"}`}
-            >
-              {s.ids.map((id) => (
-                <Image key={id} src={USE[id].src} alt={shown[i] === id ? USE[id].alt : ""} fill sizes="(min-width: 1024px) 45vw, 84vw" style={{ objectPosition: USE[id].pos }} className={`object-cover transition-opacity duration-500 ${shown[i] === id ? "opacity-100" : "opacity-0"}`} />
-              ))}
-              <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.3),transparent_24%,transparent_55%,rgba(0,0,0,.7))]" />
-              <h3 className="absolute left-5 top-5 whitespace-nowrap font-brand text-2xl font-medium tracking-tight text-white sm:left-7 sm:top-6 sm:text-[2rem]">{s.place}</h3>
-              <div className="absolute inset-x-3 bottom-3 sm:inset-x-6 sm:bottom-6">
-                <div className="flex items-end justify-between gap-x-1 sm:flex-wrap sm:gap-x-4 sm:gap-y-3">
-                  <div role="group" aria-label={s.place} className="flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap">
-                    {s.ids.map((id) => {
-                      const sel = shown[i] === id;
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          aria-pressed={sel}
-                          onClick={() => setShown(shown.map((v, k) => (k === i ? id : v)))}
-                          className={`h-11 cursor-pointer whitespace-nowrap rounded-full px-4 font-inter text-[15px] font-medium transition-colors ${sel ? "bg-white text-black" : "bg-black/45 text-white hover:bg-black/70"}`}
-                        >
-                          {nick(id)}
-                        </button>
-                      );
-                    })}
-                  </div>
+      <h2 className="mx-auto max-w-[1440px] text-balance px-5 font-brand text-3xl font-semibold leading-[1.1] tracking-tight text-black sm:px-8 sm:text-[2.7rem]">{TITLE}</h2>
+      <ol className="mt-7 flex snap-x snap-mandatory gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:mt-10 sm:grid sm:h-[min(40rem,76vh)] sm:grid-cols-4 sm:overflow-visible sm:px-2 [&::-webkit-scrollbar]:hidden">
+        {STOPS.map((s, i) => (
+          <li key={s.place} className="relative aspect-[4/5] w-[86%] shrink-0 snap-center overflow-hidden rounded-xl bg-[#1b1c1f] sm:aspect-auto sm:w-auto">
+            {s.ids.map((id) => (
+              <Image key={id} src={USE[id].src} alt={shown[i] === id ? USE[id].alt : ""} fill sizes="(min-width: 1024px) 40vw, 86vw" style={{ objectPosition: USE[id].pos }} className={`object-cover transition-opacity duration-500 motion-reduce:transition-none ${shown[i] === id ? "opacity-100" : "opacity-0"}`} />
+            ))}
+            <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.45),transparent_28%,transparent_60%,rgba(0,0,0,.55))]" />
+            <h3 className="absolute left-5 top-5 whitespace-nowrap font-brand text-2xl font-semibold tracking-tight text-white sm:left-6 sm:top-6">{s.place}</h3>
+            <div role="group" aria-label={s.place} className="absolute inset-x-4 bottom-4 flex gap-2 sm:inset-x-5 sm:bottom-5 sm:flex-col sm:items-start">
+              {s.ids.map((id) => {
+                const sel = shown[i] === id;
+                return (
                   <button
+                    key={id}
                     type="button"
-                    onClick={() => open(shown[i])}
-                    aria-label={`See the ${tool(shown[i]).name.toLowerCase()} open`}
-                    className={`inline-flex h-12 cursor-pointer items-center gap-1 whitespace-nowrap font-inter text-sm font-medium sm:text-[15px] text-white underline-offset-4 transition-opacity hover:underline ${wide ? "" : "sm:pointer-events-none sm:absolute sm:opacity-0"}`}
+                    aria-pressed={sel}
+                    onClick={() => setShown((now) => now.map((v, k) => (k === i ? id : v)))}
+                    className={`h-11 cursor-pointer whitespace-nowrap rounded-full px-4 font-inter text-[15px] font-medium transition-colors ${sel ? "bg-white text-black" : "bg-black/45 text-white hover:bg-black/70"}`}
                   >
-                    See it open <Chevron />
+                    {nick(id)}
                   </button>
-                </div>
-              </div>
-            </li>
-          );
-        })}
+                );
+              })}
+            </div>
+          </li>
+        ))}
       </ol>
     </section>
   );
 }
 
-/* --------------------------------------------------------- 3. Fly the hole */
+/* --------------------------------------------------------- 4. Fly the hole */
 
 const hold = (f: number) => {
   const t = Math.min(1, Math.max(0, (f - 0.22) / 0.56));
@@ -275,14 +342,14 @@ function FlyTheHole({ open }: Props) {
           </div>
           <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,16,8,.6),transparent_38%)] sm:bg-[linear-gradient(180deg,rgba(10,16,8,.62),transparent_40%)]" />
         </div>
-        <h2 className="absolute left-5 top-5 text-balance font-brand text-[1.75rem] font-medium leading-[1.05] tracking-tight text-white sm:left-8 sm:top-24 sm:max-w-[calc(100%-clamp(22rem,31vw,28rem)-6rem)] sm:text-[clamp(2.5rem,4.2vw,3.75rem)]">{TITLE}</h2>
+        <h2 className="absolute left-5 top-5 text-balance font-brand text-[1.75rem] font-semibold leading-[1.05] tracking-tight text-white sm:left-8 sm:top-24 sm:max-w-[calc(100%-clamp(22rem,31vw,28rem)-6rem)] sm:text-[clamp(2.5rem,4.2vw,3.75rem)]">{TITLE}</h2>
 
         <div ref={card} className="relative flex min-h-0 flex-1 flex-col bg-white px-5 pb-[5.75rem] pt-4 sm:absolute sm:right-8 sm:top-1/2 sm:block sm:w-[clamp(22rem,31vw,28rem)] sm:-translate-y-1/2 sm:rounded-2xl sm:p-4 sm:pb-5">
           <div role="group" aria-label="Skip to" className="grid shrink-0 grid-cols-4 gap-1.5">
             {STOPS.map((s, i) => (
               <button key={s.place} type="button" aria-current={at === i} onClick={() => go(i)} className="group cursor-pointer pb-3 pt-1 text-left font-inter text-[13px] sm:text-sm">
                 <span className={`block h-1 rounded-full transition-colors ${i <= at ? "bg-black" : "bg-black/15 group-hover:bg-black/40"}`} />
-                <span className={`mt-2 block ${at === i ? "font-medium text-black" : "text-zinc-600"}`}>{s.place.split(" ").pop()!.replace(/^./, (c) => c.toUpperCase())}</span>
+                <span className={`mt-2 block ${at === i ? "font-medium text-black" : "text-zinc-600"}`}>{s.short}</span>
               </button>
             ))}
           </div>
@@ -317,7 +384,7 @@ function FlyTheHole({ open }: Props) {
   );
 }
 
-/* ----------------------------------------------------- 4. What it works on */
+/* ----------------------------------------------------- 5. What it works on */
 
 /** Where each job sits in the still life, and which side its label goes. */
 const THINGS: { id: ToolId; x: number; y: number; at: string }[] = [
@@ -392,7 +459,7 @@ function WorksOn({ open }: Props) {
       <div aria-live="polite" className="hidden sm:block">
         <div key={on} className="hero-rise [animation-duration:.4s]!">
           <Image src={USE[on].src} alt={USE[on].alt} width={1122} height={1402} sizes="22rem" className="aspect-[4/5] w-full max-w-[17rem] rounded-xl object-cover" />
-          <p className="mt-5 text-balance font-brand text-[1.75rem] font-medium leading-tight tracking-tight text-black">{tool(on).when}</p>
+          <p className="mt-5 text-balance font-brand text-[1.75rem] font-semibold leading-tight tracking-tight text-black">{tool(on).when}</p>
           <p className="mt-2 font-inter text-lg text-zinc-600">{nick(on)}</p>
         </div>
         <SeeOpen id={on} open={open} className="mt-6 bg-black! text-white! hover:bg-zinc-800!" />
@@ -416,7 +483,7 @@ function WorksOn({ open }: Props) {
   );
 }
 
-/* -------------------------------------------------------- 5. Yardage book */
+/* -------------------------------------------------------- 6. Yardage book */
 
 const PINS: { id: ToolId; x: number; y: number }[] = [
   { id: "cleat", x: 7.9, y: 50 },
@@ -489,8 +556,10 @@ function YardageBook({ open }: Props) {
   );
 }
 
-/** `photos` marks a draft that already shows the tools at work, so the page doesn't do it twice. */
-export const EIGHT_DRAFTS: { name: string; Section: ComponentType<Props>; photos?: boolean }[] = [
+/** `photos` marks a draft that already shows the tools at work, so the page doesn't do it
+    twice. */
+export const EIGHT_DRAFTS: { name: string; Section: ComponentType<Props>; photos?: boolean; }[] = [
+  { name: "Two by four", Section: TwoByFour, photos: true },
   { name: "From above", Section: FromAbove },
   { name: "Four photos", Section: FourPhotos, photos: true },
   { name: "Fly the hole", Section: FlyTheHole, photos: true },

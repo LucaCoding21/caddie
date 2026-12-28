@@ -87,7 +87,8 @@ export default function V2Shell({
   flag,
   panel,
 }: {
-  draft: (typeof DRAFTS)[number]["slug"];
+  /** Left out on the real page, which has no way on to the next draft. */
+  draft?: (typeof DRAFTS)[number]["slug"];
   children: ReactNode;
   /** The page opens on a dark or photographic hero. */
   dark?: boolean;
@@ -102,14 +103,14 @@ export default function V2Shell({
         <V2Header dark={dark} />
         <main>{children}</main>
         {/* Review aid. Goes away with the drafts. */}
-        <nav aria-label="Drafts" className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-black/10 bg-white px-5 py-6 pb-28 font-inter text-[15px] text-zinc-600 sm:px-8 sm:pb-6">
+        {draft && <nav aria-label="Drafts" className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-black/10 bg-white px-5 py-6 pb-28 font-inter text-[15px] text-zinc-600 sm:px-8 sm:pb-6">
           <Link href="/drafts/v2" className="underline-offset-4 hover:underline">
             Draft {at + 1} of {DRAFTS.length}: {DRAFTS[at].name}
           </Link>
           <Link href={`/drafts/v2/${next.slug}`} className="font-medium text-black underline-offset-4 hover:underline">
             Next draft: {next.name}
           </Link>
-        </nav>
+        </nav>}
       </div>
       <SiteFooter />
       <ReserveNotice />

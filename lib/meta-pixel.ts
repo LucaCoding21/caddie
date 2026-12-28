@@ -17,11 +17,17 @@ type MetaEventParams = {
 
 declare global {
   interface Window {
-    fbq?: (command: "track", event: string, params?: MetaEventParams) => void;
+    fbq?: (command: "track" | "trackCustom", event: string, params?: MetaEventParams) => void;
   }
 }
 
 export function trackMetaEvent(event: string, params?: MetaEventParams) {
   if (typeof window === "undefined" || typeof window.fbq !== "function") return;
   window.fbq("track", event, params);
+}
+
+/** V2 interest. Custom names, so Meta never counts a $1 reservation as a $39 checkout. */
+export function trackMetaCustom(event: "ReserveV2" | "NotifyV2", params?: MetaEventParams) {
+  if (typeof window === "undefined" || typeof window.fbq !== "function") return;
+  window.fbq("trackCustom", event, params);
 }

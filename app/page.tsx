@@ -2,6 +2,7 @@ import SiteHeader from "@/components/site-header";
 import Hero from "@/components/hero";
 import Promise from "@/components/promise";
 import Anatomy from "@/components/anatomy";
+import V2Teaser from "@/components/v2-teaser";
 import OnCourse from "@/components/on-course";
 import ExplodedView from "@/components/exploded-view";
 import ClosingColours from "@/components/closing-colours";
@@ -30,6 +31,9 @@ export default function Home() {
 
         {/* 3. Anatomy — full fanned-open photo, tool callouts to come */}
         <Anatomy />
+
+        {/* V2 teaser: right after the six tools, the next one with eight. Links to /v2 */}
+        <V2Teaser />
 
         {/* 4. Exploded view — technical illustration that irises open on scroll */}
         <ExplodedView />

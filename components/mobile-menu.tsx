@@ -10,9 +10,10 @@ gsap.registerPlugin(useGSAP);
 // Numbered like the anatomy callouts — same mono voice, same accent blue.
 const ITEMS = [
   { n: "01", label: "Home", href: "/" },
-  { n: "02", label: "About", href: "/about" },
-  { n: "03", label: "Contact", href: "/contact" },
-  { n: "04", label: "FAQ", href: "/#faq" },
+  { n: "02", label: "V2", href: "/v2" },
+  { n: "03", label: "About", href: "/about" },
+  { n: "04", label: "Contact", href: "/contact" },
+  { n: "05", label: "FAQ", href: "/#faq" },
 ];
 
 /**

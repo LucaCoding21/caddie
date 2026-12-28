@@ -13,6 +13,7 @@ export const hexOf = (c: V2Color) => V2_COLORS.find((x) => x.id === c)!.hex;
 export function Swatches({
   part,
   dark = false,
+  small = false,
   shape = "dot",
   showName = true,
   label = part === "flag" ? "Flag" : "Panels",
@@ -24,6 +25,8 @@ export function Swatches({
   /** How the chosen colour reads beside the label. */
   valueText?: (c: V2Color) => string;
   dark?: boolean;
+  /** Smaller dots, close together, with a ring of its own color round the chosen one. */
+  small?: boolean;
   /** `flag` draws the swallowtail instead of a dot. */
   shape?: "dot" | "flag";
   showName?: boolean;
@@ -37,11 +40,11 @@ export function Swatches({
     <fieldset className={className}>
       <legend className="mb-1.5 flex gap-1.5 font-inter text-sm">
         <span className={dark ? "text-white/60" : "text-zinc-500"}>{label}</span>
-        {showName && <span className={`font-medium ${dark ? "text-white" : "text-black"}`}>{valueText(value)}</span>}
+        {showName && <span key={value} className={`swap-in font-medium ${dark ? "text-white" : "text-black"}`}>{valueText(value)}</span>}
       </legend>
-      <div className="-ml-1 flex sm:-ml-1.5">
+      <div className={small ? "-ml-1 -mt-1.5 flex" : "-ml-1 flex sm:-ml-1.5"}>
         {V2_COLORS.map((c) => (
-          <label key={c.id} className="relative grid h-11 min-w-10 cursor-pointer place-items-center px-1 sm:min-w-11 sm:px-1.5">
+          <label key={c.id} className={`relative grid h-11 cursor-pointer place-items-center ${small ? "w-7" : "min-w-10 px-1 sm:min-w-11 sm:px-1.5"}`}>
             <input
               type="radio"
               name={name}
@@ -60,6 +63,16 @@ export function Swatches({
               >
                 <FlagShape color={c.hex} className="h-6 w-14" />
               </span>
+            ) : small ? (
+              <span
+                aria-hidden
+                style={{
+                  backgroundColor: c.hex,
+                  // Chosen: the dot draws in and leaves a fine ring of its own color.
+                  boxShadow: `inset 0 0 0 1.5px ${c.hex}, inset 0 0 0 ${value === c.id ? 4 : 0}px #fff`,
+                }}
+                className="block h-5 w-5 rounded-full transition-[box-shadow,scale] duration-200 ease-out peer-focus-visible:outline-2 peer-focus-visible:outline-offset-[3px] peer-active:scale-90 peer-[:hover:not(:checked)]:scale-110 motion-reduce:transition-none"
+              />
             ) : (
               <span
                 aria-hidden
@@ -98,6 +111,38 @@ export function FlagShape({ color, className = "", holes = true }: { color: stri
         }
       />
     </svg>
+  );
+}
+
+/** The same field with nothing round it: soft gray, and the count only once you type. */
+export function EngravingField({ className = "" }: { className?: string }) {
+  const { engraving, setEngraving, setAction } = useBuild();
+  const id = useId();
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="mb-3 block font-inter text-sm text-zinc-500 sm:mb-2">Engraving</label>
+      <div className="relative">
+        <input
+          id={id}
+          type="text"
+          value={engraving}
+          maxLength={V2_ENGRAVE_MAX}
+          onFocus={() => setAction("engrave")}
+          onChange={(e) => setEngraving(e.target.value)}
+          placeholder="Name or initials (optional)"
+          autoComplete="off"
+          spellCheck={false}
+          enterKeyHint="done"
+          // 16px or larger: iOS zooms the whole page into anything smaller.
+          className="h-12 w-full rounded-xl bg-[#f4f5f6] pl-4 pr-16 font-inter text-base text-black outline-none ring-inset transition-shadow placeholder:text-zinc-500 hover:ring-1 hover:ring-zinc-300 focus:ring-1 focus:ring-zinc-500"
+        />
+        {engraving.length > 0 && (
+          <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center font-inter text-[13px] tabular-nums text-zinc-500">
+            {engraving.length}/{V2_ENGRAVE_MAX}
+          </span>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -166,7 +211,7 @@ export function ReserveButton({
       type="button"
       onClick={reserve}
       disabled={status === "sending"}
-      className={`inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl px-6 font-inter text-base font-medium transition-colors disabled:cursor-wait disabled:opacity-70 ${
+      className={`inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl px-6 font-inter text-base font-medium transition-[background-color,scale] duration-150 active:scale-[.98] disabled:cursor-wait disabled:opacity-70 ${
         variant === "white"
           ? "bg-white text-black hover:bg-zinc-200"
           : "bg-accent text-white hover:bg-accent-hover"

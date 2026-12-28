@@ -136,3 +136,141 @@ body {
     animation: none;
   }
 }
+
+/* Parallax for a photo behind a section: .drift sits taller than its .drift-view
+   parent and slides a little as the page scrolls. Decorative, so browsers without
+   scroll timelines, and people who ask for less motion, get a still photo. */
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .drift-view {
+      view-timeline: --drift;
+    }
+    .drift {
+      animation: drift linear both;
+      animation-timeline: --drift;
+    }
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateY(-13%);
+  }
+  to {
+    transform: translateY(13%);
+  }
+}
+
+/* FAQ rows open and close smoothly where the browser can animate to auto height.
+   Elsewhere they simply open. */
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ease-details {
+      interpolate-size: allow-keywords;
+    }
+    .ease-details details::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition: block-size 0.3s ease-out, opacity 0.3s ease-out, content-visibility 0.3s allow-discrete;
+    }
+    .ease-details details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+}
+
+/* Where it can't, as on most iPhones, the answer still comes in softly. */
+@supports not (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ease-details details[open] > p {
+      animation: rise-words 0.35s ease-out both;
+    }
+  }
+}
+
+/* A word that has just changed, like the chosen color. */
+@media (prefers-reduced-motion: no-preference) {
+  .swap-in {
+    animation: rise-words 0.3s ease-out both;
+  }
+}
+
+/* The label on the course map. Its name appears, then its line draws down to the spot. */
+@media (prefers-reduced-motion: no-preference) {
+  .note-line {
+    transform-origin: top;
+    animation: note-line 0.35s 0.75s ease-out both;
+  }
+  .note-name {
+    animation: note-name 0.3s 0.65s ease-out both;
+  }
+}
+@keyframes note-line {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes note-name {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Small motions on the golf map. The card rises in; each new pair of photos eases back from
+   slightly closer, one after the other, with its words rising under it; then the label's
+   line draws out from the spot and on under the name, landing as the map stops. */
+@media (prefers-reduced-motion: no-preference) {
+  .card-in {
+    animation: rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  [data-in] .pair-photo {
+    animation: ease-back 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  [data-in] .pair-words {
+    animation: rise-words 0.4s 0.1s ease-out both;
+  }
+  [data-in] button + button :is(.pair-photo, .pair-words) {
+    animation-delay: 0.14s;
+  }
+  .note-draw {
+    stroke-dasharray: 1;
+    animation: note-draw 0.3s 0.45s ease-in both;
+  }
+  .note-under {
+    animation: note-under 0.25s 0.75s ease-out both;
+  }
+  .note-word {
+    animation: rise-words 0.3s 0.75s ease-out both;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@keyframes ease-back {
+  from {
+    transform: scale(1.1);
+  }
+}
+@keyframes rise-words {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes note-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes note-under {
+  from {
+    transform: scaleX(0);
+  }
+}

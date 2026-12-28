@@ -6,9 +6,11 @@ import {
   useContext,
   useMemo,
   useState,
+  type Dispatch,
   type ReactNode,
+  type SetStateAction,
 } from "react";
-import { trackMetaEvent } from "@/lib/meta-pixel";
+import { trackMetaCustom } from "@/lib/meta-pixel";
 import { V2_ENGRAVE_MAX, type ActionId, type V2Color } from "@/lib/v2";
 
 type Reserve = "idle" | "sending" | "preview" | "error";
@@ -23,7 +25,7 @@ type Build = {
   setFlag: (c: V2Color) => void;
   setEngraving: (t: string) => void;
   toggle: (a: ActionId) => void;
-  setAction: (a: ActionId | null) => void;
+  setAction: Dispatch<SetStateAction<ActionId | null>>;
   reserve: () => void;
   status: Reserve;
 };
@@ -75,7 +77,7 @@ export function BuildProvider({
       });
       const json = await res.json();
       if (res.ok && json.checkoutUrl) {
-        trackMetaEvent("InitiateCheckout", { value: 1, currency: "USD", num_items: 1 });
+        trackMetaCustom("ReserveV2", { value: 1, currency: "USD" });
         window.location.href = json.checkoutUrl;
         return;
       }

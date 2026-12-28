@@ -128,6 +128,9 @@ export default function SiteHeader({ solid = false }: { solid?: boolean }) {
         {/* Inline links are desktop-only; on mobile the fullscreen menu
             (hamburger on the right) carries them instead. */}
         <nav className="hidden items-center gap-3 text-xs font-semibold uppercase tracking-wide sm:ml-4 sm:flex sm:gap-6 sm:text-sm">
+          <Link href="/v2" className="hover:underline underline-offset-4">
+            V2
+          </Link>
           <Link href="/about" className="hover:underline underline-offset-4">
             About
           </Link>

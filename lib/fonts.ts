@@ -22,7 +22,7 @@ export const geistMono = Geist_Mono({
 // resolves to 400. 900 was never used in markup (the logo mark is an image),
 // so it's not loaded.
 export const brandSans = Montserrat({
-  weight: ["400", "500", "700"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-brand-sans",
   subsets: ["latin"],
 });
