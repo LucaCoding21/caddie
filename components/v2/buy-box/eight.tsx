@@ -3,9 +3,10 @@
 import Image from "next/image";
 import { MapLabel } from "@/components/v2/buy-box/map-labels";
 import { useEffect, useRef, useState, type ComponentType, type CSSProperties } from "react";
-import { DOES, STOPS, USE } from "@/components/v2/buy-box/places";
-import { ToolSlider } from "@/components/v2/buy-box/tools-phone";
+import { PhoneMap } from "@/components/v2/buy-box/map-phone";
+import { DOES, FLAGS, STOPS, USE } from "@/components/v2/buy-box/places";
 import { Chevron, nick, useWide } from "@/components/v2/buy-box/shared";
+import { ToolList } from "@/components/v2/buy-box/tools-phone";
 import { V2_TOOLS, type ToolId } from "@/lib/v2";
 
 /* The page uses two of these: FromAbove (the places) and TwoByFour (the tools). The
@@ -15,7 +16,7 @@ type Props = { open: (id: ToolId) => void };
 const tool = (id: ToolId) => V2_TOOLS.find((t) => t.id === id)!;
 const H2 = "text-balance font-brand text-4xl font-semibold leading-[1.05] tracking-tight text-black sm:text-6xl";
 const WRAP = "mx-auto max-w-[1440px] px-5 pt-24 sm:px-8 sm:pt-40";
-const TITLE = "Where you'll reach for it";
+const TITLE = "When you'd use each tool";
 
 function SeeOpen({ id, open, className = "" }: Props & { id: ToolId; className?: string }) {
   return (
@@ -39,17 +40,16 @@ function Close({ id, className, sizes = "96px" }: { id: ToolId; className: strin
 
 /** Each tool on its own, and the photo of it at work once you point at it. A press opens
     it on the live model. Fingers can't hover, so a tap swaps the photo in and out. Phones
-    get ToolSlider instead, with the photos showing from the start. */
+    and tablets get ToolList instead, with nothing to press. */
 export function TwoByFour({ open }: Props) {
   const [on, setOn] = useState<ToolId | null>(null);
   return (
     <section className="mx-auto max-w-[1400px] px-5 pt-16 min-[40rem]:px-10 min-[40rem]:pt-28 sm:px-5 sm:pt-44">
       <h2 data-rise className="text-balance text-center font-brand text-[1.625rem] font-semibold leading-[1.1] tracking-tight text-black sm:text-[2.25rem]">What&apos;s on it</h2>
-      <p data-rise className="mt-2.5 text-balance text-center font-inter text-base text-zinc-600 sm:hidden">The stuff you always end up borrowing.</p>
-      <ToolSlider className="mt-8 sm:hidden" />
+      <ToolList className="mt-6 sm:hidden" />
       <p className="mt-3 hidden text-center font-inter text-[17px] text-zinc-600 sm:block">
-        <span className="pointer-coarse:hidden">Point at one to see it in action.</span>
-        <span className="hidden pointer-coarse:inline">Tap one to see it in action.</span>
+        <span className="pointer-coarse:hidden">Hover over a tool to see it being used.</span>
+        <span className="hidden pointer-coarse:inline">Tap a tool to see it being used.</span>
       </p>
       <ul data-rise-group className="mt-16 hidden grid-cols-4 gap-6 sm:grid">
         {V2_TOOLS.map(({ id }) => {
@@ -99,8 +99,9 @@ export function TwoByFour({ open }: Props) {
     left, and `--h` is the map's height. */
 const PANEL = "min(50cqw, 44rem, 2 * var(--h) - 27rem)";
 /** `hole-above` is the aerial with more grass and trees round it: 1154px on the left, 110px
-    above and below. Each place stops halfway between the panel and the right edge. */
-const WIDE = { w: "max(247.1cqw, 429.3cqh)", ratio: 4040 / 944, focus: `(100cqw + 2.5rem + ${PANEL}) / 2` };
+    above and below. Each place stops halfway between the panel and the right edge, or
+    far enough from the panel for its label, whichever is further. */
+const WIDE = { w: "max(247.1cqw, 429.3cqh)", ratio: 4040 / 944, focus: `max((100cqw + 2.5rem + ${PANEL}) / 2, 18.5rem + ${PANEL})` };
 /** Where each place really is around its spot, for the labels; see map-labels.tsx. */
 const FRAMES = [
   { x: 0, y: 0, w: 220, h: 160 },
@@ -108,12 +109,11 @@ const FRAMES = [
   { x: 52, y: 12, w: 350, h: 290 },
   { x: 90, y: -36, w: 310, h: 320 },
 ];
-const spot = (s: (typeof STOPS)[number]) => ({ x: (s.x * 21.72 + 1154) / 4040, y: (s.y * 7.24 + 110) / 944 });
 
 /** The map on a wide screen, labelled at the current place.  */
 function HoleMap({ on, seen }: { on: number; seen: boolean }) {
   const { w, ratio, focus } = WIDE;
-  const at = spot(STOPS[on]);
+  const at = FLAGS[on];
   const move = `translate(clamp(100cqw - ${w}, ${focus} - ${at.x} * ${w}, 0px), clamp(100cqh - ${w} / ${ratio}, 50cqh - ${at.y} * ${w} / ${ratio}, 0px))`;
   return (
     <div data-settle className="absolute inset-0 overflow-hidden [container-type:size]">
@@ -125,10 +125,8 @@ function HoleMap({ on, seen }: { on: number; seen: boolean }) {
   );
 }
 
-const SAYS = "There's something for every part of the round.";
-
-/** The hole from above, one place at a time, with the two tools you'd use there. Wide screens
-    only: on phones the places are written on the photos in ToolSlider. */
+/** The hole from above, one place at a time, with the two tools you'd use there. Phones and
+    tablets get PhoneMap instead. */
 export function FromAbove({ open }: Props) {
   const [{ on, moved }, setAt] = useState({ on: 0, moved: false });
   const go = (i: number) => setAt((p) => (p.on === i ? p : { on: i, moved: true }));
@@ -151,50 +149,50 @@ export function FromAbove({ open }: Props) {
   }, []);
 
   return (
-    <section className="mx-auto hidden max-w-[1520px] px-6 pt-20 sm:block">
-      <div style={{ "--w": PANEL } as CSSProperties} className="relative [--h:min(40rem,max(31rem,calc(100svh-9rem)))] [container-type:inline-size]">
-        <div ref={map} data-grow className="relative h-(--h) overflow-hidden rounded-xl [container-type:size]">
-          <HoleMap on={on} seen={seen} />
+    <>
+      <PhoneMap title={TITLE} />
+      <section className="mx-auto hidden max-w-[1520px] px-6 pt-20 sm:block">
+        <div style={{ "--w": PANEL } as CSSProperties} className="relative [--h:min(40rem,max(31rem,calc(100svh-9rem)))] [container-type:inline-size]">
+          <div ref={map} data-grow className="relative h-(--h) overflow-hidden rounded-xl [container-type:size]">
+            <HoleMap on={on} seen={seen} />
 
-          {/* One card that never moves, with the title and arrows along its top. The next pair fades in
-              over the last, which goes once it is covered. */}
-          <div className={`${seen ? "card-in" : "motion-safe:opacity-0"} absolute left-10 top-1/2 w-(--w) -translate-y-1/2 overflow-hidden rounded-lg bg-white`}>
-            <div className="flex justify-between px-5 pt-5">
-              <div>
-                <h2 className="font-brand text-[1.75rem] font-semibold leading-tight tracking-tight text-black">{TITLE}</h2>
-                <p className="mt-1 font-inter text-base text-zinc-600">{SAYS}</p>
+            {/* One card that never moves, with the title and arrows along its top. The next pair fades in
+                over the last, which goes once it is covered. */}
+            <div className={`${seen ? "card-in" : "motion-safe:opacity-0"} absolute left-10 top-1/2 w-(--w) -translate-y-1/2 overflow-hidden rounded-lg bg-white`}>
+              <div className="flex items-center justify-between gap-4 px-5 pt-5">
+                <h2 className="font-brand text-[min(1.75rem,2.4vw)] font-semibold leading-tight tracking-tight text-black">{TITLE}</h2>
+                <Arrows step={step} />
               </div>
-              <Arrows step={step} />
-            </div>
-            <div className="grid">
-              {STOPS.map((s, i) => (
-                <div
-                  key={s.place}
-                  inert={on !== i}
-                  data-now={on === i || undefined}
-                  data-in={(seen && on === i) || undefined}
-                  className={`bg-white px-5 pb-5 pt-6 [grid-area:1/1] motion-reduce:transition-none ${on === i ? "z-10 transition-opacity duration-300 ease-out" : "opacity-0 transition-opacity delay-300 duration-0"}`}
-                >
-                  <h3 className="sr-only">{s.place}</h3>
-                  <div className="grid grid-cols-2 gap-3">
-                    {s.ids.map((id) => (
-                      <button key={id} type="button" onClick={() => open(id)} className="group block w-full cursor-pointer text-left font-inter">
-                        <span className="relative block aspect-square w-full overflow-hidden rounded-md">
-                          <Image src={USE[id].src} alt={USE[id].alt} fill sizes="330px" style={{ objectPosition: USE[id].pos }} className="pair-photo object-cover transition-[scale] duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none" />
-                        </span>
-                        <span className="pair-words mt-3 block text-sm font-medium leading-tight text-black">{nick(id)}</span>
-                        <span className="pair-words mt-0.5 block text-pretty text-xs leading-snug text-zinc-600">{tool(id).when}</span>
-                      </button>
-                    ))}
+              <div className="grid">
+                {STOPS.map((s, i) => (
+                  <div
+                    key={s.place}
+                    inert={on !== i}
+                    data-now={on === i || undefined}
+                    data-in={(seen && on === i) || undefined}
+                    className={`bg-white px-5 pb-5 pt-5 [grid-area:1/1] motion-reduce:transition-none ${on === i ? "z-10 transition-opacity duration-300 ease-out" : "opacity-0 transition-opacity delay-300 duration-0"}`}
+                  >
+                    <h3 className="sr-only">{s.place}</h3>
+                    <div className="grid grid-cols-2 gap-3">
+                      {s.ids.map((id) => (
+                        <button key={id} type="button" onClick={() => open(id)} className="group block w-full cursor-pointer text-left font-inter">
+                          <span className="relative block aspect-square w-full overflow-hidden rounded-md">
+                            <Image src={USE[id].src} alt={USE[id].alt} fill sizes="330px" style={{ objectPosition: USE[id].pos }} className="pair-photo object-cover transition-[scale] duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none" />
+                          </span>
+                          <span className="pair-words mt-3 block text-sm font-medium leading-tight text-black">{nick(id)}</span>
+                          <span className="pair-words mt-0.5 block text-pretty text-xs leading-snug text-zinc-600">{tool(id).when}</span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
+            <p aria-live="polite" className="sr-only">{moved ? STOPS[on].place : ""}</p>
           </div>
-          <p aria-live="polite" className="sr-only">{moved ? STOPS[on].place : ""}</p>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
 

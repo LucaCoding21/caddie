@@ -1,17 +1,77 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, type ComponentType } from "react";
+import { useRef, type ComponentType, type RefObject } from "react";
 import { useBuild } from "@/components/v2/build";
 import { useLightUp } from "@/components/v2/buy-box/motion";
-import { ReserveButton } from "@/components/v2/parts";
+import { FlagShape, hexOf, ReserveButton } from "@/components/v2/parts";
 
-/* What the $1 buys, in plain words. The page shows `WhatHappens`; the other is kept. */
+/* What the $1 buys, in plain words. The page shows `WhyDollar`; the other two are kept. */
+
+/** What the $1 gets you. Nothing here goes further than what the client's own page promises. */
+const GETS = [
+  { what: "First to hear", how: "We'll email you before anyone else." },
+  { what: "The launch price", how: "Saved for you when you're ready to order." },
+  { what: "Fully refundable", how: "Get your $1 back any time before you order." },
+];
+
+/** Reserving, and what it gets you, on a ticket for the V2 they put together at the top of the
+    page. Below the `sm` divider the ticket lies over the foot of the photo. */
+export function WhyDollar({ button }: { button?: RefObject<HTMLButtonElement | null> }) {
+  const { flag, panel, engraving } = useBuild();
+  const name = engraving.trim();
+  return (
+    <div className="grid sm:grid-cols-[1.15fr_1fr] sm:gap-x-20">
+      <div id="reserve" data-rise className="max-w-[34rem] scroll-mt-10 sm:scroll-mt-32 sm:col-start-2 sm:max-w-[30rem] sm:self-end">
+        <h2 className="font-brand text-[1.625rem] font-semibold leading-[1.1] tracking-tight text-black sm:text-[2.25rem]">Reserve your spot</h2>
+        <p className="mt-4 text-pretty font-inter text-[17px] leading-relaxed text-zinc-600 sm:mt-5">
+          It&apos;s just $1 to save your spot for the V2 you picked. We&apos;ll email you when it&apos;s ready to order.
+        </p>
+      </div>
+      <div data-rise className="drift-view relative -mx-4 mt-8 aspect-[6/5] overflow-clip min-[40rem]:mx-0 min-[40rem]:aspect-[3/2] min-[40rem]:rounded-md sm:col-start-1 sm:row-span-2 sm:row-start-1 sm:mt-0 sm:aspect-auto">
+        <div className="drift absolute inset-x-0 -inset-y-[20%]">
+          <Image src="/v2/photo-flatlay.webp" alt="V2 beside a golf glove, a ball, two tees and a scorecard pencil" fill sizes="(min-width: 1024px) 62vw, 115vw" className="object-cover" />
+        </div>
+      </div>
+      <div data-rise className="relative -mt-28 font-inter min-[40rem]:mx-auto min-[40rem]:-mt-36 min-[40rem]:w-[28rem] sm:col-start-2 sm:mx-0 sm:mt-8 sm:w-auto sm:max-w-[30rem]">
+        {/* The shadow follows the notches, which a box shadow wouldn't. */}
+        <div className="[filter:drop-shadow(0_1px_1px_rgba(17,17,17,.12))_drop-shadow(0_10px_24px_rgba(17,17,17,.1))]">
+          <div className="flex items-center gap-4 rounded-t-xl bg-white px-5 pb-5 pt-5 [mask:radial-gradient(circle_9px_at_0_100%,transparent_98%,black)_left/51%_100%_no-repeat,radial-gradient(circle_9px_at_100%_100%,transparent_98%,black)_right/51%_100%_no-repeat] sm:px-7 sm:pt-6">
+            <span aria-hidden className="grid h-10 w-[4.75rem] shrink-0 place-items-center rounded-md transition-colors" style={{ backgroundColor: hexOf(panel) }}>
+              <FlagShape color={hexOf(flag)} className={`h-[1.15rem] w-[3.25rem] ${flag === panel ? "opacity-70 brightness-150" : ""}`} />
+            </span>
+            <span className="min-w-0 leading-snug">
+              <span className="block text-[17px] font-medium text-black">Your V2</span>
+              <span className="block text-[15px] text-zinc-600">
+                {flag} flag, {panel.toLowerCase()} panels{name && <>, “{name}”</>}
+              </span>
+            </span>
+          </div>
+          <div className="-mt-px rounded-b-xl bg-white px-5 pb-5 [mask:radial-gradient(circle_9px_at_0_0,transparent_98%,black)_left/51%_100%_no-repeat,radial-gradient(circle_9px_at_100%_0,transparent_98%,black)_right/51%_100%_no-repeat] sm:px-7 sm:pb-7">
+            <div aria-hidden className="border-t border-dashed border-zinc-300" />
+            <ul className="grid gap-4 py-6">
+              {GETS.map((g) => (
+                <li key={g.what} className="flex gap-3">
+                  <svg viewBox="0 0 16 16" aria-hidden className="mt-1 h-4 w-4 shrink-0 fill-none stroke-black stroke-[1.75] [stroke-linecap:round] [stroke-linejoin:round]"><path d="M3 8.5 6.5 12 13 4.5" /></svg>
+                  <span>
+                    <span className="block text-base font-medium leading-snug text-black sm:text-[17px]">{g.what}</span>
+                    <span className="mt-0.5 block text-pretty text-[15px] leading-snug text-zinc-600">{g.how}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <ReserveButton innerRef={button} className="h-14 w-full text-lg" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const TITLE = "What $1 gets you";
 const BUTTON = "h-14 w-full text-lg sm:w-auto sm:px-10";
 
-/** 1. Three sentences, said straight, that darken as you read down. The first one names
+/** Kept. Three sentences, said straight, that darken as you read down. The first one names
     the V2 they put together at the top of the page. */
 function PlainWords() {
   const { flag, panel, engraving } = useBuild();
@@ -50,7 +110,7 @@ const WHEN = [
   { when: "After that", what: "Buy it, or get your dollar back. Up to you." },
 ];
 
-/** 2. One big photo, and what happens when. The photo drifts in its frame as the page
+/** Kept. One big photo, and what happens when. The photo drifts in its frame as the page
     scrolls; see .drift in globals.css. */
 export function WhatHappens() {
   return (
@@ -78,6 +138,7 @@ export function WhatHappens() {
 }
 
 export const DOLLAR_DRAFTS: { name: string; Layout: ComponentType }[] = [
+  { name: "Why $1", Layout: WhyDollar },
   { name: "Plain words", Layout: PlainWords },
   { name: "What happens", Layout: WhatHappens },
 ];

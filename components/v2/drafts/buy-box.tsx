@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRef } from "react";
 import { useBuild } from "@/components/v2/build";
 import { Compare } from "@/components/v2/buy-box/compare";
-import { WhatHappens } from "@/components/v2/buy-box/dollar";
+import { WhyDollar } from "@/components/v2/buy-box/dollar";
 import { FromAbove, TwoByFour } from "@/components/v2/buy-box/eight";
 import { useScrollMotion } from "@/components/v2/buy-box/motion";
 import Stage from "@/components/v2/buy-box/stage";
@@ -13,8 +13,8 @@ import { EngravingField, ReserveBar, ReserveButton, Swatches, V2Faq } from "@/co
 import V2Shell from "@/components/v2/shell";
 import { type ActionId } from "@/lib/v2";
 
-/** What sits under the button, in the order people worry about it. */
-const PROMISES = ["Get your $1 back any time before you order", "You'll know the final price before you buy"];
+/** What sits under the button: what the $1 does, then what if you change your mind. */
+const PROMISES = ["Saves your spot and the launch price", "Get your $1 back any time before you order"];
 
 /** The V2 page. `draft` adds the links between drafts at the bottom. */
 export default function BuyBox({ draft = false }: { draft?: boolean }) {
@@ -27,6 +27,7 @@ export default function BuyBox({ draft = false }: { draft?: boolean }) {
 
 function Page() {
   const cta = useRef<HTMLButtonElement>(null);
+  const ticket = useRef<HTMLButtonElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const places = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -80,6 +81,17 @@ function Page() {
               </li>
             ))}
           </ul>
+          <a
+            href="#reserve"
+            onClick={(e) => {
+              e.preventDefault();
+              const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+              document.getElementById("reserve")?.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+            }}
+            className="mt-2 inline-flex min-h-11 touch-manipulation items-center font-inter text-[15px] font-medium text-black underline decoration-zinc-400 underline-offset-4 transition-colors hover:decoration-black"
+          >
+            Why $1?
+          </a>
         </div>
       </section>
 
@@ -95,9 +107,11 @@ function Page() {
 
       {/* Size, honestly. The turf drifts slower than the page; see .drift in globals.css. */}
       <section ref={grass} data-open className="drift-view relative mt-28 overflow-clip bg-[#35511f] sm:mt-44">
-        <div data-under className="relative px-4 pb-20 pt-20 min-[40rem]:px-10 sm:px-8 sm:pb-32 sm:pt-28">
+        <div data-under className="relative px-4 pb-20 pt-16 min-[40rem]:px-10 min-[40rem]:pt-20 sm:px-8 sm:pb-32 sm:pt-28">
           <div aria-hidden className="drift absolute inset-x-0 -inset-y-[20%]">
-            <Image src="/v2/photo-grass.webp" alt="" fill sizes="(min-width: 1024px) 130vw, 300vw" className="object-cover" />
+            {/* A phone only ever shows a strip of the photo, so it gets just that strip, at a quarter of the weight. */}
+            <Image src="/v2/photo-grass-phone.webp" alt="" fill sizes="130vw" quality={65} className="object-cover min-[40rem]:hidden" />
+            <Image src="/v2/photo-grass.webp" alt="" fill sizes="(min-width: 1024px) 130vw, 300vw" className="object-cover max-[40rem]:hidden" />
           </div>
           <div className="relative mx-auto max-w-[1200px] overflow-hidden rounded-xl bg-white">
             <Compare />
@@ -108,8 +122,8 @@ function Page() {
       {/* The $1. It overlaps the turf, so grass shows behind its rounded corners. The clip
           keeps its shadow to the top edge. */}
       <section ref={dollarAt} data-cover className="relative z-10 -mt-8 bg-white shadow-[0_-4px_24px_rgba(0,0,0,.06)] [clip-path:inset(-48px_0_0_0)]">
-        <div className="mx-auto max-w-[1480px] px-4 pb-14 pt-28 min-[40rem]:px-10 sm:px-5 sm:pb-28 sm:pt-48">
-          <WhatHappens />
+        <div className="mx-auto max-w-[1480px] px-4 pb-14 pt-20 min-[40rem]:px-10 min-[40rem]:pt-28 sm:px-5 sm:pb-28 sm:pt-48">
+          <WhyDollar button={ticket} />
         </div>
       </section>
 
@@ -120,7 +134,7 @@ function Page() {
         </div>
         <NotifyMe className="mt-14 sm:mt-0 sm:max-w-[25rem] sm:self-end" />
       </section>
-      <ReserveBar after={cta} />
+      <ReserveBar after={cta} also={ticket} />
     </>
   );
 }

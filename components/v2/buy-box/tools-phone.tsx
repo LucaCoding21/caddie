@@ -2,13 +2,39 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef } from "react";
-import { DOES, STOPS, USE, WHEN } from "@/components/v2/buy-box/places";
+import { DOES, PLAIN, STOPS, USE, WHEN } from "@/components/v2/buy-box/places";
 import { nick } from "@/components/v2/buy-box/shared";
+import { V2_TOOLS, type ToolId } from "@/lib/v2";
 
 /** The tools in the order a round uses them. */
 const ROUND = STOPS.flatMap((s) => s.ids);
 
-/** "What's on it" below the `sm` divider: a photo of each tool at work, to swipe, with when
+/** How far down its picture each tool sits, so they all line up with their words. */
+const MIDDLE: Record<ToolId, number> = { divot: 43.5, marker: 45.5, brush: 47, spike: 55.8, cleat: 43.1, clip: 48.3, opener: 42.8, cigar: 57.4 };
+
+/** "What's on it" below the `sm` divider: every tool with its name and what it's for, all
+    there to read. Each one is pushed in from the edge of the screen as you scroll to it. On a
+    tablet they sit two by two on tiles, which give each tool an edge to come in from. */
+export function ToolList({ className = "" }: { className?: string }) {
+  return (
+    <ul className={`-mx-5 overflow-hidden min-[40rem]:mx-0 min-[40rem]:grid min-[40rem]:grid-cols-2 min-[40rem]:gap-4 ${className}`}>
+      {V2_TOOLS.map(({ id }) => (
+        <li key={id} className="flex items-center gap-4 pr-5 min-[40rem]:overflow-hidden min-[40rem]:rounded-md min-[40rem]:bg-[#f4f5f6]">
+          <div data-push className="relative h-34 w-[52%] shrink-0">
+            {/* The tool stops 5/6 of the way across its picture, so this ends it at the column's edge. */}
+            <Image src={`/v2/right-${id}.webp`} alt="" width={800} height={800} sizes="(min-width: 640px) 300px, 62vw" className="absolute left-0 top-1/2 h-auto w-[120%] max-w-none" style={{ transform: `translateY(-${MIDDLE[id]}%)` }} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h3 className="font-brand text-lg font-semibold leading-tight tracking-tight text-black">{nick(id)}</h3>
+            <p className="mt-1.5 text-pretty font-inter text-[15px] leading-snug text-zinc-600">{PLAIN[id]}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Dropped, kept for the drafts page: a photo of each tool at work, to swipe, with when
     you'd use it written on it. It all follows the finger: each photo slides a little slower
     than its frame, the words of the next tool come up as it arrives, and the bar underneath
     stretches with speed and settles when you stop. With reduced motion only the bar moves. */

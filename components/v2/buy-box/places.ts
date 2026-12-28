@@ -8,16 +8,22 @@ export const STOPS: { place: string; short: string; ids: [ToolId, ToolId]; x: nu
   { place: "When you make the turn", short: "Turn", ids: ["opener", "cigar"], x: 88.6, y: 47.5 },
 ];
 
-/** Every tool, doing its job. `pos` keeps the action in frame when a tall crop cuts the sides. */
+/** The same spots on `hole-above.webp`, the wider aerial, as a part of its width and height.
+    It has 1154px more on the left and 110px above and below. */
+export const FLAGS = STOPS.map((s) => ({ x: (s.x * 21.72 + 1154) / 4040, y: (s.y * 7.24 + 110) / 944 }));
+
+/** Every tool, doing its job. Square, each in its own place and light, so they don't look like a set.
+    The tool in them is traced from the 3D model at its true size; see app/drafts/README.md.
+    `pos` keeps the action in frame when a crop isn't square. */
 export const USE: Record<ToolId, { src: string; alt: string; pos: string }> = {
-  cleat: { src: "/v2/photo-cleat.webp", alt: "V2's two steel prongs turning a spike on a golf shoe", pos: "58% 50%" },
-  clip: { src: "/v2/photo-bag.webp", alt: "V2 clipped to a canvas golf bag", pos: "50% 55%" },
-  brush: { src: "/v2/photo-brush.webp", alt: "V2's club brush cleaning mud off a wedge", pos: "50% 50%" },
-  spike: { src: "/v2/photo-groove.webp", alt: "The steel point on V2's brush scraping dirt out of a wedge groove", pos: "62% 50%" },
-  divot: { src: "/v2/photo-divot.webp", alt: "V2's divot fork lifting a pitch mark on a green", pos: "50% 60%" },
-  marker: { src: "/v2/photo-marker.webp", alt: "V2's steel ball marker going down behind a ball", pos: "36% 60%" },
-  opener: { src: "/v2/photo-opener.webp", alt: "V2's bottle opener lifting a cap on a clubhouse terrace", pos: "48% 50%" },
-  cigar: { src: "/v2/photo-cigar.webp", alt: "A cigar set through V2's cutter", pos: "52% 50%" },
+  cleat: { src: "/v2/work-cleat.webp", alt: "V2's two steel pins turning a spike on a golf shoe in the back of a car", pos: "50% 50%" },
+  clip: { src: "/v2/work-clip.webp", alt: "V2 clipped to a leather belt", pos: "50% 60%" },
+  brush: { src: "/v2/work-brush.webp", alt: "V2's club brush scrubbing mud off a wedge on the grass", pos: "50% 40%" },
+  spike: { src: "/v2/work-spike.webp", alt: "The steel point on V2's brush cleaning out a wedge groove on a golf cart seat", pos: "50% 45%" },
+  divot: { src: "/v2/work-divot.webp", alt: "V2's divot fork fixing a ball mark on a green", pos: "50% 30%" },
+  marker: { src: "/v2/work-ball-marker.webp", alt: "V2's steel ball marker going down next to a ball, with V2 on the green below it", pos: "50% 0%" },
+  opener: { src: "/v2/work-opener.webp", alt: "V2's bottle opener lifting the cap off a bottle on a picnic table", pos: "50% 45%" },
+  cigar: { src: "/v2/work-cigar.webp", alt: "V2's cutter around the end of a cigar resting on an ashtray", pos: "50% 45%" },
 };
 
 /** The moment you'd reach for each tool. Written on its photo, so it has to make sense alone. */
@@ -42,4 +48,16 @@ export const DOES: Record<ToolId, string> = {
   clip: "Keeps it on your belt or bag",
   opener: "Opens a cold one",
   cigar: "A clean cut for the back nine",
+};
+
+/** The same thing in the plainest words, for the phone list, where it is always showing. */
+export const PLAIN: Record<ToolId, string> = {
+  divot: "Fixes divots on the green.",
+  marker: "Marks your ball on the green.",
+  brush: "Brushes dirt off your clubs.",
+  spike: "Cleans the grooves on your clubs.",
+  cleat: "Tightens the spikes on your golf shoes.",
+  clip: "Clips to your belt, pocket or lanyard.",
+  opener: "Opens beer and other bottles.",
+  cigar: "Cuts the end off a cigar.",
 };

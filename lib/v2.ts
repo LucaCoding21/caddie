@@ -31,7 +31,7 @@ export type V2Tool = {
   name: string;
   /** One word, for tight spots. */
   short: string;
-  /** How it works, one line. */
+  /** What it's for, said plainly. Not how clever it is. */
   how: string;
   /** The moment in a round it's for. */
   when: string;
@@ -43,56 +43,56 @@ export const V2_TOOLS: V2Tool[] = [
     id: "divot",
     name: "Divot fork",
     short: "Fork",
-    how: "Push the button and the fork slides right out.",
+    how: "Slides out with a button. Use it to fix divots on the green.",
     when: "You left a crater on the green",
   },
   {
     id: "marker",
     name: "Ball marker",
     short: "Marker",
-    how: "A magnet holds it in. Flick it out with a fingernail.",
+    how: "Use it to mark your ball on the green.",
     when: "You're in your buddy's line",
   },
   {
     id: "brush",
     name: "Club brush",
     short: "Brush",
-    how: "Springs out and locks, so it stays put while you scrub.",
+    how: "Use it to brush dirt off your clubs.",
     when: "Half the course is on your wedge",
   },
   {
     id: "spike",
     name: "Groove cleaner",
     short: "Groove",
-    how: "A steel point on the brush tip, for stubborn dirt.",
+    how: "Use it to clean the grooves on your clubs.",
     when: "The brush missed a bit",
   },
   {
     id: "cleat",
     name: "Cleat wrench",
     short: "Cleat",
-    how: "Two steel prongs fold out to turn a loose spike.",
+    how: "Use it to tighten the spikes on your golf shoes.",
     when: "A spike came loose again",
   },
   {
     id: "clip",
     name: "Belt and lanyard clip",
     short: "Clip",
-    how: "Hooks on your belt or pocket, or takes a lanyard.",
+    how: "Clips to your belt, your pocket or a lanyard.",
     when: "You're tired of digging for it",
   },
   {
     id: "opener",
     name: "Bottle opener",
     short: "Opener",
-    how: "Folds out and clicks into place, ready for the cooler.",
+    how: "Use it to open beer and other bottles.",
     when: "It's time for a cold one",
   },
   {
     id: "cigar",
     name: "Cigar cutter",
     short: "Cigar",
-    how: "Two blades fold out for a clean cut.",
+    how: "Use it to cut the end off a cigar.",
     when: "You're having a good round",
   },
 ];
@@ -102,13 +102,13 @@ export const V2_SWAPS: { id: SwapId; name: string; short: string; how: string }[
     id: "flag",
     name: "Pull the flag",
     short: "Flag",
-    how: "Lift it off its magnets and snap on another color.",
+    how: "The flag comes off so you can change the color.",
   },
   {
     id: "newbrush",
     name: "Swap the brush",
     short: "New head",
-    how: "Press the button, slide it off, click on a new one.",
+    how: "The brush comes off so you can put on a new one.",
   },
 ];
 
@@ -139,12 +139,16 @@ export const V2_STEPS = [
 
 export const V2_FAQS = [
   {
-    q: "What does the $1 do?",
-    a: "It saves your spot in line and gets you the launch price. You're not buying anything yet, and you can get your dollar back any time before you order.",
+    q: "How much will V2 cost?",
+    a: "We'll email you the price before you order, and your spot gets you the launch price. Today it's just $1, plus tax in some places.",
+  },
+  {
+    q: "How do I get my $1 back?",
+    a: "Email info@caddiecompanion.com any time before you order, and we'll send it back.",
   },
   {
     q: "When will V2 ship?",
-    a: "We don't have a date yet, and we'd rather not guess. We're still working through samples. If you've reserved, you'll get the date and the final price before anyone else.",
+    a: "We haven't set the date yet. If you've reserved, you'll get it before anyone else, along with the final price.",
   },
   {
     q: "Does V2 replace the original?",
@@ -156,6 +160,6 @@ export const V2_FAQS = [
   },
   {
     q: "Are these photos of the real thing?",
-    a: "Not yet. They're previews made from our design files. Once the samples are done, we'll put up photos of the real one.",
+    a: "They're previews made from our design files. We'll add photos of the real one as soon as we have them.",
   },
 ];

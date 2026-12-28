@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useBuild } from "@/components/v2/build";
-import type { EngineOptions, Pose, ToolState, V2Engine } from "@/components/v2/engine";
+import type { EngineOptions, Pace, Pose, ToolState, V2Engine } from "@/components/v2/engine";
 import { V2_SWAPS, V2_TOOLS, type ActionId } from "@/lib/v2";
 
 type Props = {
@@ -17,12 +17,18 @@ type Props = {
   rest?: Partial<Pose>;
   /** Parts to leave out while nothing is chosen. */
   idle?: Partial<ToolState>;
+  /** Folds the chosen part away while the camera stays on it. */
+  shut?: boolean;
+  /** How fast it moves. Left out, it answers presses quickly. */
+  pace?: Pace;
   /** Tighter framing for single parts, over the engine's own. */
   frames?: Partial<Record<ActionId, Partial<Pose>>>;
   /** Opens a different thing than the part that was tapped. */
   alias?: Partial<Record<ActionId, ActionId>>;
   /** Told what the mouse is over, in place of the built-in name tag. */
   onHover?: (id: ActionId | null) => void;
+  /** The visitor has started turning the tool by hand. */
+  onTurn?: () => void;
   shift?: [number, number];
   zoom?: number;
   sway?: number;
@@ -46,9 +52,12 @@ export default function Tool3D({
   options,
   rest,
   idle,
+  shut = false,
+  pace,
   frames,
   alias,
   onHover,
+  onTurn,
   shift,
   zoom = 1,
   sway = 0,
@@ -114,17 +123,24 @@ export default function Tool3D({
 
   useEffect(() => { engineRef.current?.engrave(engraving); }, [engraving, state]);
 
+  // Before the move itself, so the move is made at this pace.
+  useEffect(() => {
+    const e = engineRef.current;
+    if (e && pace) e.pace = pace;
+  }, [pace, state]);
+
   useEffect(() => {
     const e = engineRef.current;
     if (!e || !interactive) return;
     import("@/components/v2/engine").then((m) => {
       if (engineRef.current !== e) return;
       e.show(action, { ...m.REST, ...live.current.rest });
-      if (idle && !action) e.peek(idle);
+      if (shut) e.peek({});
+      else if (idle && !action) e.peek(idle);
       const frame = action && frames?.[action];
       if (frame) e.target.pose = { ...e.target.pose, ...frame };
     });
-  }, [action, interactive, state, idle, frames, rest?.yaw, rest?.pitch]);
+  }, [action, interactive, state, idle, shut, frames, rest?.yaw, rest?.pitch]);
 
   const [sx, sy] = shift ?? [0, 0];
   useEffect(() => {
@@ -180,6 +196,8 @@ export default function Tool3D({
           const was = p.moved;
           p.moved += Math.abs(dx) + Math.abs(dy);
           if (was <= 4 && p.moved > 4) hint(null);
+          // A finger moving mostly up or down is scrolling the page, not turning the tool.
+          if (p.moved > 4 && (ev.pointerType !== "touch" || Math.abs(dx) > Math.abs(dy))) onTurn?.();
           p.x = ev.clientX;
           p.y = ev.clientY;
           if (p.moved > 4) {

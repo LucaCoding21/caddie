@@ -195,7 +195,7 @@ export function Engraving({
 /** The one action on the page. Always says what it costs. */
 export function ReserveButton({
   className = "",
-  children = "Reserve yours for $1",
+  children = "Reserve my spot for $1",
   variant = "accent",
   innerRef,
 }: {
@@ -257,13 +257,15 @@ export function ReserveNotice() {
 
 /**
  * Phones: the $1 button stays within thumb reach once the page's own button has
- * scrolled away. `after` is that button. Hidden again when it's back in view.
+ * scrolled away. `after` is that button, `also` one further down. Hidden while either is in view.
  */
 export function ReserveBar({
   after,
+  also,
   force = false,
 }: {
   after: RefObject<HTMLElement | null>;
+  also?: RefObject<HTMLElement | null>;
   /** Show regardless, for pages where the button is on screen but not usable yet. */
   force?: boolean;
 }) {
@@ -272,12 +274,15 @@ export function ReserveBar({
   const [end, setEnd] = useState(false);
   const on = (away || force) && !end;
   useEffect(() => {
-    const el = after.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setOn(!e.isIntersecting));
-    io.observe(el);
+    if (!after.current) return;
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) seen[e.isIntersecting ? "add" : "delete"](e.target);
+      setOn(!seen.size);
+    });
+    for (const el of [after.current, also?.current]) if (el) io.observe(el);
     return () => io.disconnect();
-  }, [after]);
+  }, [after, also]);
   // Step aside at the very bottom, where the footer's policy links live.
   useEffect(() => {
     const check = () => setEnd(scrollY + innerHeight > document.documentElement.scrollHeight - 120);

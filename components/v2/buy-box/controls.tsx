@@ -4,16 +4,23 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useBuild } from "@/components/v2/build";
 import { ITEMS, nick } from "@/components/v2/buy-box/shared";
+import { TOUR } from "@/components/v2/buy-box/tour";
 import type { ToolId } from "@/lib/v2";
 
-const ORDER: ("all" | ToolId)[] = ["all", "opener", "divot", "marker", "brush", "spike", "cleat", "cigar", "clip"];
+const ORDER: ("all" | ToolId)[] = ["all", ...TOUR];
 const ALL = "Everything out";
 
 /** A strip of small close-ups. Pressing one moves the 3D view in on that tool, with its
     name and one line above the strip. The first tile, or pressing a chosen one again,
     shows every tool out at once. The strip fades out where there is more to see, and
     slides to centre the chosen tile, so the next ones are always within reach. */
-export default function ToolControls({ ready }: { ready: boolean }) {
+export default function ToolControls({ ready, touring, onTake }: {
+  ready: boolean;
+  /** The tools are being shown one by one on their own. */
+  touring: boolean;
+  /** The visitor has taken over. */
+  onTake: () => void;
+}) {
   const { action, toggle, setAction } = useBuild();
   const row = useRef<HTMLDivElement>(null);
   /** Which sides have more to see. */
@@ -41,7 +48,8 @@ export default function ToolControls({ ready }: { ready: boolean }) {
   return (
     <>
       <div className="pointer-events-none absolute inset-x-4 bottom-4 z-10 flex flex-col items-start sm:inset-x-7 sm:bottom-7">
-        <div aria-live="polite">
+        {/* Quiet during the tour, or a screen reader would read every tool out. */}
+        <div aria-live={touring ? "off" : "polite"}>
           {now && (
             <div key={now.id} className="hero-rise pb-3 [animation-duration:.45s]!">
               <p className="font-brand text-[15px] font-semibold leading-tight tracking-tight text-black sm:text-base">{now.name}</p>
@@ -53,6 +61,9 @@ export default function ToolControls({ ready }: { ready: boolean }) {
           ref={row}
           role="group"
           aria-label="Choose a tool"
+          onTouchMove={onTake}
+          onWheel={(e) => { if (e.deltaX) onTake(); }}
+          onFocus={(e) => { if (e.target.matches(":focus-visible")) onTake(); }}
           onScroll={(e) => {
             const r = e.currentTarget;
             const left = r.scrollLeft > 4;
@@ -71,7 +82,13 @@ export default function ToolControls({ ready }: { ready: boolean }) {
               aria-label={id === "all" ? ALL : nick(id)}
               aria-pressed={i === at}
               title={id === "all" ? ALL : nick(id)}
-              onClick={() => (id === "all" ? setAction(null) : toggle(id))}
+              onClick={() => {
+                onTake();
+                if (id === "all") setAction(null);
+                // Pressing the one the tour has open keeps it open.
+                else if (touring) setAction(id);
+                else toggle(id);
+              }}
               className="group relative h-11 w-11 shrink-0 cursor-pointer transition-[scale] duration-150 active:scale-[.93] motion-reduce:transition-none touch-manipulation overflow-hidden rounded-lg bg-white after:absolute after:inset-0 after:rounded-lg after:ring-inset after:ring-zinc-400 focus-visible:after:ring-2 aria-pressed:after:ring-1 not-aria-pressed:hover:after:ring-1 not-aria-pressed:hover:after:ring-zinc-300"
             >
               <Image

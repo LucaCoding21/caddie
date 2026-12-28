@@ -39,6 +39,21 @@ export type Pose = {
   roll: number;
 };
 
+/** How the tool moves. `turn` and `part` are spring speeds for the camera and the parts:
+    lower is slower. */
+export type Pace = {
+  turn: number;
+  part: number;
+  /** Seconds a part waits before it opens, so the camera is on its way first. */
+  lead: number;
+  /** Seconds between parts when several open together. */
+  stagger: number;
+  /** Millimetres the camera backs off while it swings round. */
+  pull: number;
+};
+/** Answers a press straight away. */
+const QUICK: Pace = { turn: 8, part: 10, lead: 0, stagger: 0, pull: 0 };
+
 const CLOSED: ToolState = {
   opener: 0, divot: 0, brush: 0, cleat: 0, cigar: 0, clip: 0,
   marker: 0, spike: 0, head: 0, flag: 0, explode: 0,
@@ -215,6 +230,7 @@ export class V2Engine {
   shift: [number, number] = [0, 0];
   /** Scales every pose's framing. Above 1 leaves more air around the tool. */
   zoom = 1;
+  pace: Pace = QUICK;
   /** Degrees of slow idle turn. Stops for good on first touch. */
   sway = 0;
   onFrame: ((e: V2Engine) => void) | null = null;
@@ -230,6 +246,10 @@ export class V2Engine {
   private centers: Record<string, THREE.Vector3> = {};
   private state: ToolState = { ...CLOSED };
   private pose: Pose = { ...REST };
+  /** Speed of everything that eases, by name, so motion starts and stops softly. */
+  private speed: Record<string, number> = {};
+  /** Seconds each part still has to wait before it moves. */
+  private wait: Partial<ToolState> = {};
   /** Eased copies of `shift` and `zoom`, so reframing glides like everything else. */
   private frame = { sx: 0, sy: 0, zoom: 1 };
   private drag = { yaw: 0, pitch: 0, vy: 0 };
@@ -399,7 +419,7 @@ export class V2Engine {
   /** Open one thing (or close everything with null) and frame it. */
   show(action: ActionId | null, rest: Pose = REST) {
     const a = action ? ACTIONS[action] : null;
-    this.target.state = { ...CLOSED, ...a?.state };
+    this.open({ ...a?.state }, this.pace.lead);
     const next = a ? a.pose : rest;
     this.target.pose = { ...next };
     // Unwind manual turning so the new subject is actually in view.
@@ -414,6 +434,7 @@ export class V2Engine {
 
   /** Scroll-driven pages set state and camera directly, every frame. */
   drive(state: Partial<ToolState>, p: Partial<Pose>) {
+    this.wait = {};
     this.target.state = { ...CLOSED, ...state };
     this.target.pose = { ...this.target.pose, ...p };
     this.wake();
@@ -424,6 +445,8 @@ export class V2Engine {
     this.state = { ...this.target.state };
     this.pose = { ...this.target.pose };
     this.frame = { sx: this.shift[0], sy: this.shift[1], zoom: this.zoom };
+    this.speed = {};
+    this.wait = {};
     this.wake();
   }
 
@@ -462,8 +485,18 @@ export class V2Engine {
 
   /** Holds parts out without moving the camera. An empty list shuts it again. */
   peek(state: Partial<ToolState>) {
-    this.target.state = { ...CLOSED, ...state };
+    this.open(state, 0);
     this.wake();
+  }
+
+  /** Sets which parts are out. Closing starts at once; opening waits its turn. */
+  private open(state: Partial<ToolState>, lead: number) {
+    this.target.state = { ...CLOSED, ...state };
+    this.wait = {};
+    let turn = 0;
+    for (const k of Object.keys(state) as (keyof ToolState)[]) {
+      if (this.target.state[k] > this.state[k] + 0.01) this.wait[k] = lead + this.pace.stagger * turn++;
+    }
   }
 
   /** Turn by hand. Deltas in CSS pixels. */
@@ -561,7 +594,8 @@ export class V2Engine {
   private tick = (now: number) => {
     this.raf = 0;
     if (!this.visible || this.disposed) return;
-    const dt = Math.min((now - this.last) / 1000, 0.1);
+    // A dropped frame slows the motion for a moment instead of making it jump.
+    const dt = clamp((now - this.last) / 1000, 0, 0.05);
     this.last = now;
     this.time += dt;
     const ease = (rate: number) => (this.reduced ? 1 : 1 - Math.exp(-rate * dt));
@@ -577,28 +611,41 @@ export class V2Engine {
       this.dirty = true; // resizing clears the canvas
     }
 
-    const kp = ease(5.5);
+    // A spring that never overshoots. Unlike a plain ease it also builds up speed, and
+    // keeps the speed it has when it's sent somewhere new halfway.
+    const spring = (id: string, x: number, goal: number, rate: number) => {
+      if (this.reduced) return goal;
+      const v = this.speed[id] ?? 0;
+      const off = x - goal;
+      const push = (v + rate * off) * dt;
+      const fade = Math.exp(-rate * dt);
+      this.speed[id] = (v - rate * push) * fade;
+      return goal + (off + push) * fade;
+    };
+    const { turn, part } = this.pace;
     for (const k of Object.keys(this.pose) as (keyof Pose)[]) {
-      const d = this.target.pose[k] - this.pose[k];
-      this.pose[k] += d * kp;
-      motion += Math.abs(d);
+      this.pose[k] = spring(k, this.pose[k], this.target.pose[k], turn);
+      motion += Math.abs(this.target.pose[k] - this.pose[k]);
     }
     const f = this.frame;
     for (const [k, goal] of [["sx", this.shift[0]], ["sy", this.shift[1]], ["zoom", this.zoom]] as const) {
-      const d = goal - f[k];
-      f[k] += d * kp;
-      motion += Math.abs(d) * 60;
+      f[k] = spring(k, f[k], goal, turn);
+      motion += Math.abs(goal - f[k]) * 60;
     }
-    const ks = ease(8);
     const want = this.target.state;
     for (const k of Object.keys(this.state) as (keyof ToolState)[]) {
       let goal = want[k];
       // The brush head waits for its arm: off only once open, on before folding.
       if (k === "head" && goal && this.state.brush < 0.96) goal = 0;
       if (k === "brush" && this.state.head > 0.04) goal = 1;
-      const d = goal - this.state[k];
-      this.state[k] += d * ks;
-      motion += Math.abs(d) * 40;
+      const left = this.wait[k] ?? 0;
+      if (left > 0 && !this.reduced) {
+        this.wait[k] = left - dt;
+        goal = this.state[k];
+        motion += 1;
+      }
+      this.state[k] = spring(`part-${k}`, this.state[k], goal, part);
+      motion += Math.abs(goal - this.state[k]) * 40;
     }
     if (this.drag.vy) {
       this.drag.vy *= 1 - ease(5);
@@ -683,7 +730,8 @@ export class V2Engine {
     const idle = this.reduced ? 0 : Math.sin(this.time * 0.55) * this.sway;
     const yaw = (p.yaw + this.drag.yaw + idle) * RAD;
     const pitch = clamp(p.pitch + this.drag.pitch, -80, 80) * RAD;
-    const d = (p.hw * this.frame.zoom) / (Math.tan((C.fov * RAD) / 2) * Math.min(C.aspect, 1.9));
+    const back = this.reduced ? 0 : this.pace.pull * Math.tanh(Math.abs(this.speed.yaw ?? 0) / 120);
+    const d = ((p.hw + back) * this.frame.zoom) / (Math.tan((C.fov * RAD) / 2) * Math.min(C.aspect, 1.9));
     C.position.set(
       p.x + d * Math.sin(yaw) * Math.cos(pitch),
       p.y + d * Math.sin(pitch),

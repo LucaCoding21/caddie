@@ -37,11 +37,10 @@ export default function V2Teaser() {
         </p>
         <div className="mt-8 flex flex-col gap-3 lg:mt-10 font-inter text-base sm:flex-row sm:gap-4">
           <Link href="/v2" className="inline-flex min-h-12 items-center justify-center rounded-md bg-white px-7 font-semibold text-black transition-colors hover:bg-zinc-200">
-            Reserve your spot for $1
+            Learn more
           </Link>
-          {/* Lands on the photos of each tool in use. */}
-          <Link href="/v2#in-action" className="inline-flex min-h-12 items-center justify-center rounded-md border border-white/40 px-7 font-medium text-white transition-colors hover:border-white hover:bg-white/10">
-            See it in action
+          <Link href="/v2" className="inline-flex min-h-12 items-center justify-center rounded-md border border-white/40 px-7 font-medium text-white transition-colors hover:border-white hover:bg-white/10">
+            Reserve your spot for $1
           </Link>
         </div>
         <div className="pointer-events-none absolute left-1/2 top-[77%] w-[112%] max-w-[60rem] -translate-x-1/2 lg:top-[62%] lg:w-[84%] lg:max-w-[78rem]">
