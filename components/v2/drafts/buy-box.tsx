@@ -81,7 +81,7 @@ function Page() {
             <EngravingField className="col-span-2 mt-4 sm:mt-2.5 @min-[27.5rem]:col-span-1 @min-[27.5rem]:mt-0" />
           </div>
 
-          <SpotsLeft className="mt-5 sm:mt-4 sm:[@media(max-height:42rem)]:mt-2.5" />
+          <SpotsLeft countDown className="mt-5 sm:mt-4 sm:[@media(max-height:42rem)]:mt-2.5" />
           <PreorderButton innerRef={cta} className="mt-3 h-14 w-full text-lg sm:[@media(max-height:42rem)]:mt-2" />
           <Saving className="mt-3.5" />
           {/* When it comes, then what if you change your mind. */}

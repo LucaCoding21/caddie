@@ -44,6 +44,8 @@ the values): `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_STOREFRONT_TOKEN`,
 - Engraving is free on four and $5 a tool on one or two. The $5 is its own item in Shopify ("Caddie
   Companion V2 Engraving"), added to the cart by `/api/preorder`.
 - The first batch is 327, which is also the stock in Shopify, so it can't oversell.
+- The counter in the buy box rolls down from 500 to the real number when the page opens (on phones,
+  when you scroll to it). Speed and start are at the top of `useCountDown` in `parts.tsx`.
 - Always "Expected to ship in March". Refundable until it ships, engraved or not.
 - The pre-order button has to show without scrolling on a laptop, whichever pack is picked. That is
   why the colors and the engraving share a row, and why there is no small print beside the price.

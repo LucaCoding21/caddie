@@ -287,18 +287,65 @@ export function Saving({ className = "" }: { className?: string }) {
   );
 }
 
+/** Where the counter starts when the page opens, and how long it takes to reach the real number. */
+const COUNT_FROM = 500;
+const COUNT_MS = 2400;
+
+/** Rolls a number down from `COUNT_FROM` the first time it's properly on screen, slowing as it lands.
+    Until then `shown` is null and the plates are blank, so the real number never flashes first. */
+function useCountDown(n: number, on: boolean) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [shown, setShown] = useState<number | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!on || !el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    let first = true;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        const late = first && getComputedStyle(el.querySelector("[data-digit]")!).opacity === "1";
+        first = false;
+        if (!entry.isIntersecting) return setShown(COUNT_FROM);
+        io.disconnect();
+        // So slow to load that the real number is already up. Leave it be.
+        if (late) return setShown(n);
+        setShown(COUNT_FROM);
+        const start = performance.now() + 350;
+        const tick = (now: number) => {
+          const t = Math.min(1, Math.max(0, (now - start) / COUNT_MS));
+          setShown(n + Math.ceil((COUNT_FROM - n) * (1 - t) ** 3));
+          if (t < 1) frame = requestAnimationFrame(tick);
+        };
+        frame = requestAnimationFrame(tick);
+      },
+      // The phone's order bar covers the bottom of the screen.
+      { threshold: 1, rootMargin: "0px 0px -80px 0px" },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [n, on]);
+  return { ref, shown };
+}
+
 /** What's left of the first batch, on number plates like a golf leaderboard's, so it gets seen.
-    Live from Shopify, or only the size of the batch if Shopify won't say: never made up. */
-export function SpotsLeft({ className = "" }: { className?: string }) {
+    Live from Shopify, or only the size of the batch if Shopify won't say: never made up.
+    `countDown` rolls it down to that number when the page opens. */
+export function SpotsLeft({ countDown = false, className = "" }: { countDown?: boolean; className?: string }) {
   const { left } = useBuild();
   const n = left ?? V2_PREORDER.batch;
+  // Under 100 it would lose a plate on the way down and shove the words along.
+  const counts = countDown && n >= 100 && n < COUNT_FROM;
+  const { ref, shown } = useCountDown(n, counts);
   return (
-    <p className={`flex items-center gap-2.5 font-inter text-[17px] font-medium leading-tight text-black max-[24rem]:text-[15px] ${className}`}>
+    <p ref={ref} className={`flex items-center gap-2.5 font-inter text-[17px] font-medium leading-tight text-black max-[24rem]:text-[15px] ${className}`}>
       <span className="sr-only">{n}</span>
       <span aria-hidden className="flex gap-1">
-        {[...String(n)].map((d, i) => (
+        {[...String(shown ?? n)].map((d, i) => (
           <span key={i} className="relative grid h-11 w-8 place-items-center sm:h-10 overflow-hidden rounded-md bg-[#111] font-brand text-[1.625rem] font-bold leading-none tabular-nums text-white after:absolute after:inset-x-0 after:top-1/2 after:h-px after:bg-white/20">
-            {d}
+            <span data-digit className={counts && shown === null ? "plate-wait" : ""}>{d}</span>
           </span>
         ))}
       </span>

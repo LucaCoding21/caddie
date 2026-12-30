@@ -274,3 +274,12 @@ body {
     transform: scaleX(0);
   }
 }
+
+/* Blank number plates until the V2 counter starts. If the script never comes, the real number shows anyway. */
+@keyframes plate-show {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .plate-wait { animation: plate-show 0s linear 3s both; }
+}
