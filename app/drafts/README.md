@@ -46,6 +46,9 @@ the values): `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_STOREFRONT_TOKEN`,
 - $69 is shown crossed out as the MSRP, with no percent off.
 - Engraving is free on four and $5 a tool on one or two. The $5 is its own item in Shopify ("Caddie
   Companion V2 Engraving"), added to the cart by `/api/preorder`.
+- Spare brush heads are $5, as many as they pick on one or two, and four come free with the four. The
+  free ones go on the order as a note on each tool. The paid ones need their own item in Shopify first:
+  until `V2_PREORDER.spareVariantId` is set, that checkout says pre-orders aren't open.
 - The first batch is 327, which is also the stock in Shopify, so it can't oversell.
 - The counter in the buy box rolls down from 500 to the real number when the page opens (on phones,
   when you scroll to it). Speed and start are at the top of `useCountDown` in `parts.tsx`.

@@ -9,7 +9,7 @@ import { useScrollMotion } from "@/components/v2/buy-box/motion";
 import { HowPreorder } from "@/components/v2/buy-box/preorder";
 import Stage from "@/components/v2/buy-box/stage";
 import { NotifyMe } from "@/components/v2/notify";
-import { EngravingField, PreorderBar, PreorderButton, Quantity, Saving, SpotsLeft, Swatches, V2Faq, WhichOne } from "@/components/v2/parts";
+import { EngravingField, PreorderBar, PreorderButton, Quantity, Saving, SpareHeads, SpotsLeft, Swatches, V2Faq, WhichOne } from "@/components/v2/parts";
 import V2Shell from "@/components/v2/shell";
 import { dollars, V2_EACH, V2_PREORDER, type ActionId } from "@/lib/v2";
 
@@ -62,21 +62,22 @@ function Page() {
         </div>
 
         {/* Everything down to the button has to fit a laptop screen, whichever pack is picked. */}
-        <div className="@container pt-8 sm:col-start-2 sm:row-start-2 sm:pt-5 roomy:pt-7">
-          <p className="mb-5 flex items-baseline gap-2.5 font-inter sm:mb-4 roomy:mb-5">
+        <div className="@container pt-8 sm:col-start-2 sm:row-start-2 sm:pt-4 roomy:pt-7">
+          <p className="mb-5 flex items-baseline gap-2.5 font-inter sm:mb-3 short:mb-2.5 roomy:mb-5">
             <span className="text-2xl font-semibold tabular-nums text-black">{dollars(V2_EACH[qty])}{qty > 1 && <span className="text-[17px] font-medium"> each</span>}</span>
             <span className="text-[17px] tabular-nums text-zinc-500">MSRP <s>{dollars(V2_PREORDER.msrpCents)}</s></span>
           </p>
           <Quantity />
           <WhichOne className="mt-6 sm:mt-3 roomy:mt-4" />
-          <div className="mt-7 grid grid-cols-2 @min-[27.5rem]:grid-cols-[auto_auto_minmax(0,1fr)] @min-[27.5rem]:gap-x-6 sm:mt-5 roomy:mt-7">
+          <div className="mt-7 grid grid-cols-2 @min-[27.5rem]:grid-cols-[auto_auto_minmax(0,1fr)] @min-[27.5rem]:gap-x-6 sm:mt-4 roomy:mt-7">
             <Swatches part="flag" small />
             <Swatches part="panel" small />
             <EngravingField className="col-span-2 mt-5 sm:mt-3 @min-[27.5rem]:col-span-1 @min-[27.5rem]:mt-0" />
           </div>
+          <SpareHeads className="mt-4 sm:mt-2.5 roomy:mt-4" />
 
-          <SpotsLeft countDown className="mt-7 sm:mt-5 roomy:mt-8" />
-          <PreorderButton innerRef={cta} className="mt-4 h-14 w-full text-lg sm:mt-3 roomy:mt-4" />
+          <SpotsLeft countDown className="mt-5 sm:mt-3 short:mt-2.5 roomy:mt-6" />
+          <PreorderButton innerRef={cta} className="mt-4 h-14 w-full text-lg sm:mt-3 short:mt-2.5 short:h-12 roomy:mt-4" />
           <Saving className="mt-4 sm:mt-3.5 roomy:mt-4" />
           {/* When it comes, then what if you change your mind. */}
           <div className="mt-5 flex flex-col gap-x-4 sm:mt-3.5 roomy:mt-5 gap-y-1.5 rounded-lg bg-zinc-100 px-3.5 py-3 font-inter text-[15px] leading-snug text-black min-[26rem]:flex-row min-[26rem]:justify-between min-[26rem]:text-sm">

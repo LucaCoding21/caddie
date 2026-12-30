@@ -12,7 +12,7 @@ import {
   type SetStateAction,
 } from "react";
 import { trackMetaEvent } from "@/lib/meta-pixel";
-import { V2_COLORS, V2_EACH, V2_ENGRAVE_MAX, V2_PREORDER, v2PaidEngravings, v2Total, v2Was, type ActionId, type V2Color, type V2Qty, type V2Unit } from "@/lib/v2";
+import { V2_COLORS, V2_EACH, V2_ENGRAVE_MAX, V2_PREORDER, v2PaidEngravings, v2PaidSpares, v2Total, v2Was, type ActionId, type V2Color, type V2Qty, type V2Unit } from "@/lib/v2";
 
 type Status = "idle" | "sending" | "preview" | "error";
 
@@ -25,7 +25,11 @@ type Build = {
   pack: V2Unit[];
   /** What paid engraving adds, in cents. */
   extra: number;
-  /** The whole order in cents, engraving included, and what it was at the regular price. */
+  /** How many spare brush heads are paid for, and what they come to in cents. The pack of four comes
+      with its own, so there it's none. */
+  spares: number;
+  spareCost: number;
+  /** The whole order in cents, extras included, and what it was at the regular price. */
   total: number;
   was: number;
   /** Which of them is on the 3D stage. The colors and name below are this one's. */
@@ -42,6 +46,7 @@ type Build = {
   setPanel: (c: V2Color) => void;
   setFlag: (c: V2Color) => void;
   setEngraving: (t: string) => void;
+  setSpares: (n: number) => void;
   toggle: (a: ActionId) => void;
   setAction: Dispatch<SetStateAction<ActionId | null>>;
   preorder: () => void;
@@ -79,6 +84,7 @@ export function BuildProvider({
   const [picked, setPicked] = useState(0);
   /** Someone has changed the second, third or fourth tool, so leave them as they are. */
   const [own, setOwn] = useState(false);
+  const [added, setAdded] = useState(0);
   const [action, setAction] = useState<ActionId | null>(null);
   const [status, setStatus] = useState<Status>("idle");
 
@@ -110,6 +116,11 @@ export function BuildProvider({
     edit({ engraving: t.slice(0, V2_ENGRAVE_MAX) });
     setAction("engrave");
   }, [edit]);
+  // Adding a spare shows what it's for: the head comes off the tool on the stage.
+  const setSpares = useCallback((n: number) => {
+    setAdded(Math.min(V2_PREORDER.spareMax, Math.max(0, n)));
+    setAction((a) => (n > 0 ? "newbrush" : a === "newbrush" ? null : a));
+  }, []);
   const setQty = useCallback((q: V2Qty) => {
     setQtyState(q);
     setPicked(0);
@@ -120,8 +131,10 @@ export function BuildProvider({
 
   const units = useMemo(() => all.slice(0, qty), [all, qty]);
   const extra = v2PaidEngravings(units) * V2_PREORDER.engraveCents;
-  const total = v2Total(qty) + extra;
-  const was = v2Was(qty) + extra;
+  const spares = v2PaidSpares(qty, added);
+  const spareCost = spares * V2_PREORDER.spareCents;
+  const total = v2Total(qty) + extra + spareCost;
+  const was = v2Was(qty) + extra + spareCost;
   const pack = useMemo(() => (qty > 1 || own ? all : packFrom(all[0])), [all, qty, own]);
 
   const preorder = useCallback(async () => {
@@ -130,7 +143,7 @@ export function BuildProvider({
       const res = await fetch("/api/preorder", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ units }),
+        body: JSON.stringify({ units, spares }),
       });
       const json = await res.json();
       if (res.ok && json.checkoutUrl) {
@@ -148,14 +161,14 @@ export function BuildProvider({
     } catch {
       setStatus("error");
     }
-  }, [units, qty, total]);
+  }, [units, spares, qty, total]);
 
   const value = useMemo(
     () => ({
-      qty, units, pack, extra, total, was, at, panel, flag, engraving, left, action, status,
-      setQty, setAt, setPanel, setFlag, setEngraving, toggle, setAction, preorder,
+      qty, units, pack, extra, spares, spareCost, total, was, at, panel, flag, engraving, left, action, status,
+      setQty, setAt, setPanel, setFlag, setEngraving, setSpares, toggle, setAction, preorder,
     }),
-    [qty, units, pack, extra, total, was, at, panel, flag, engraving, left, action, status, setQty, setAt, setPanel, setFlag, setEngraving, toggle, preorder]
+    [qty, units, pack, extra, spares, spareCost, total, was, at, panel, flag, engraving, left, action, status, setQty, setAt, setPanel, setFlag, setEngraving, setSpares, toggle, preorder]
   );
   return <BuildContext.Provider value={value}>{children}</BuildContext.Provider>;
 }

@@ -170,6 +170,42 @@ export function EngravingField({ className = "" }: { className?: string }) {
   );
 }
 
+/** Spare brush heads. The pack of four comes with one for each; on one or two you add as many as you
+    like, and adding one takes the head off the 3D tool. */
+export function SpareHeads({ className = "" }: { className?: string }) {
+  const { qty, spares, setSpares } = useBuild();
+  const four = qty === V2_PREORDER.pack;
+  const step = (to: number, label: string, d: string) => (
+    <button
+      type="button"
+      aria-label={label}
+      disabled={to < 0 || to > V2_PREORDER.spareMax}
+      onClick={() => setSpares(to)}
+      className="grid h-full w-10 cursor-pointer touch-manipulation place-items-center rounded-lg text-black outline-offset-[-2px] transition-colors hover:bg-zinc-200 disabled:cursor-default disabled:text-zinc-400 disabled:hover:bg-transparent sm:w-9"
+    >
+      <svg viewBox="0 0 16 16" aria-hidden className="h-3.5 w-3.5 fill-none stroke-current stroke-[1.75] [stroke-linecap:round]"><path d={d} /></svg>
+    </button>
+  );
+  return (
+    <div role="group" aria-label="Spare brush heads" className={`flex min-h-11 items-center gap-2.5 font-inter text-[15px] leading-tight text-black sm:min-h-8 ${className}`}>
+      <Image src="/v2/spare-head.webp" alt="" width={192} height={104} sizes="48px" className="h-auto w-8 shrink-0 @min-[27.5rem]:w-11" />
+      <p className="flex flex-wrap items-baseline gap-x-2">
+        <span>{four ? "Four spare brush heads" : "Spare brush head"}</span>
+        {!four && <span className="text-sm tabular-nums text-zinc-500">{dollars(V2_PREORDER.spareCents)}</span>}
+      </p>
+      {four ? (
+        <span className="ml-auto text-sm text-zinc-500">Free</span>
+      ) : (
+        <div className="ml-auto flex h-11 shrink-0 items-center rounded-xl bg-[#f4f5f6] sm:h-8 sm:rounded-lg">
+          {step(spares - 1, "One less spare brush head", "M3 8h10")}
+          <output aria-live="polite" className={`min-w-5 text-center font-medium tabular-nums ${spares ? "" : "text-zinc-500"}`}>{spares}</output>
+          {step(spares + 1, "Add a spare brush head", "M3 8h10M8 3v10")}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** How the tools lie in each picture: fanned out from the screw they'd turn on, in degrees. */
 const FAN: Record<V2Qty, number[]> = { 1: [-12], 2: [-11, 11], 4: [-21, -7, 7, 21] };
 
@@ -201,7 +237,7 @@ export function Quantity({ className = "" }: { className?: string }) {
             <span className="absolute left-2 top-2 z-10 whitespace-nowrap rounded bg-black px-1.5 py-px text-[11px] font-medium leading-snug text-white">Best value</span>
           )}
           <span className="flex h-full flex-col rounded-xl px-2.5 pb-2.5 pt-4 max-[24rem]:px-2 ring-1 ring-inset ring-zinc-300 transition-shadow peer-checked:bg-accent/[.04] peer-checked:ring-2 peer-checked:ring-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-[:hover:not(:checked)]:ring-zinc-500 sm:pt-3.5">
-            <span aria-hidden className="relative mx-auto block h-19 w-full max-w-19 sm:[@media(max-height:42rem)]:h-16 sm:[@media(max-height:42rem)]:max-w-16">
+            <span aria-hidden className="relative mx-auto block h-19 w-full max-w-19 sm:[@media(42rem<height<=50rem)]:h-14 sm:[@media(42rem<height<=50rem)]:max-w-14 short:h-12 short:max-w-12">
               {pack.slice(0, n).map((u, i) => (
                 <span
                   key={i}
@@ -221,9 +257,14 @@ export function Quantity({ className = "" }: { className?: string }) {
               MSRP <s>{dollars(V2_PREORDER.msrpCents)}</s>
             </span>
             {n > 1 && (
-              <span className="mt-1 whitespace-nowrap text-xs font-medium leading-snug text-[#17693a] @min-[27.5rem]:text-[13px]">
-                Free shipping
-                {n === V2_PREORDER.pack && <span className="block max-[24rem]:tracking-tight">Free engraving</span>}
+              <span className="mt-1 text-xs font-medium leading-snug text-[#17693a] @min-[27.5rem]:text-[13px]">
+                {n === V2_PREORDER.pack ? (
+                  <>
+                    {/* A narrow card has no room for the last one on a line of its own. */}
+                    <span className="block text-balance @min-[27.5rem]:hidden">Free shipping, engraving and brush heads</span>
+                    <span className="hidden whitespace-pre-line @min-[27.5rem]:block">{"Free shipping\nFree engraving\nFree brush heads"}</span>
+                  </>
+                ) : "Free shipping"}
               </span>
             )}
           </span>
@@ -252,7 +293,7 @@ export function WhichOne({ className = "" }: { className?: string }) {
               aria-label={`Number ${i + 1}: ${u.flag} flag, ${u.panel.toLowerCase()} panels${u.engraving.trim() ? `, engraved ${u.engraving.trim()}` : ""}`}
               className="peer absolute inset-0 cursor-pointer opacity-0"
             />
-            <span aria-hidden className="grid h-11 place-items-center rounded-lg bg-zinc-100 sm:h-10 px-2 ring-1 ring-inset ring-transparent transition-shadow peer-checked:ring-2 peer-checked:ring-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-[:hover:not(:checked)]:ring-zinc-300">
+            <span aria-hidden className="grid h-11 place-items-center rounded-lg bg-zinc-100 sm:h-10 short:h-8 px-2 ring-1 ring-inset ring-transparent transition-shadow peer-checked:ring-2 peer-checked:ring-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-[:hover:not(:checked)]:ring-zinc-300">
               <UnitChip panel={u.panel} flag={u.flag} className="w-full max-w-28" />
             </span>
           </label>

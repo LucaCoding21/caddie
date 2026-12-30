@@ -116,8 +116,9 @@ export const V2_ENGRAVE_MAX = 12;
 
 /**
  * The pre-order: one, two or four of the same Shopify variant, cheaper each the more you buy.
- * The store's own "free over $50" rule makes shipping free from two up. Engraving is free on
- * `pack`, the four, and an add-on of `engraveCents` a tool on one or two.
+ * The store's own "free over $50" rule makes shipping free from two up. Engraving is free on `pack`,
+ * the four, and an add-on of `engraveCents` a tool on one or two. The four also comes with a spare brush
+ * head for each tool; on one or two you can add as many as you like, up to `spareMax`.
  */
 export const V2_PREORDER = {
   /** What one costs. The packs are in `V2_EACH`. */
@@ -134,6 +135,11 @@ export const V2_PREORDER = {
   /** "Caddie Companion V2 Engraving" in Shopify, one per engraved tool. Its price there is what gets
       charged, so change both. Null answers 503 the same way. */
   engraveVariantId: "gid://shopify/ProductVariant/69195113496882" as string | null,
+  /** One spare brush head. It isn't in Shopify yet: until `spareVariantId`
+      is set, an order that pays for spares answers 503 and charges nothing. */
+  spareCents: 500,
+  spareMax: 9,
+  spareVariantId: null as string | null,
 };
 
 export const V2_SIZES = [1, 2, 4] as const;
@@ -153,6 +159,8 @@ export const v2Was = (qty: V2Qty) => V2_PREORDER.msrpCents * qty;
 /** How many engravings are paid for: every named tool, except in a pack of four, where they're free. */
 export const v2PaidEngravings = (units: { engraving: string }[]) =>
   units.length === V2_PREORDER.pack ? 0 : units.filter((u) => u.engraving.trim()).length;
+/** How many spare brush heads are paid for: the ones they added, none in a pack of four. */
+export const v2PaidSpares = (qty: V2Qty, added: number) => (qty === V2_PREORDER.pack ? 0 : added);
 /** Against the MSRP. Shipping isn't counted, so it never says more than it should. */
 export const v2Saving = (qty: V2Qty) => v2Was(qty) - v2Total(qty);
 

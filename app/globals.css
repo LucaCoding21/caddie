@@ -3,6 +3,8 @@
 /* A laptop screen or bigger, with height to spare. The V2 buy box spreads out on it; on anything
    shorter or narrower it stays tight, so the pre-order button is still on the first screen. */
 @custom-variant roomy (@media (min-width: 79rem) and (min-height: 43rem));
+/* The opposite: a small laptop, where every few pixels above the button count. */
+@custom-variant short (@media (min-width: 64rem) and (max-height: 42rem));
 
 :root {
   --background: #ffffff;

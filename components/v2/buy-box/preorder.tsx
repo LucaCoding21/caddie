@@ -15,7 +15,8 @@ const MEANS = [
 /** How pre-ordering works, on a ticket for what they put together at the top of the page.
     Below the `sm` divider the ticket lies over the foot of the photo. */
 export function HowPreorder({ button }: { button?: RefObject<HTMLButtonElement | null> }) {
-  const { units, qty, extra, total } = useBuild();
+  const { units, qty, extra, spares, spareCost, total } = useBuild();
+  const four = qty === V2_PREORDER.pack;
   const price = { what: `${dollars(V2_EACH[qty])}${qty > 1 ? " each" : ""}, not ${dollars(V2_PREORDER.msrpCents)}`, how: "You pay the pre-order price today, and nothing more later." };
   return (
     <div className="grid sm:grid-cols-[1.15fr_1fr] sm:gap-x-20">
@@ -50,10 +51,15 @@ export function HowPreorder({ button }: { button?: RefObject<HTMLButtonElement |
                 );
               })}
             </ul>
-            {extra > 0 && (
-              <p className="mt-5 -mb-3 flex justify-between gap-4 text-[15px] text-zinc-600">
-                Engraving <span className="tabular-nums">{dollars(extra)}</span>
-              </p>
+            {(four || extra + spares > 0) && (
+              <div className="mt-5 -mb-3 grid gap-1 text-[15px] text-zinc-600">
+                {extra > 0 && <p className="flex justify-between gap-4">Engraving <span className="tabular-nums">{dollars(extra)}</span></p>}
+                {(four || spares > 0) && (
+                  <p className="flex justify-between gap-4">
+                    {four ? "Four spare brush heads" : spares === 1 ? "Spare brush head" : `${spares} spare brush heads`} <span className="tabular-nums">{four ? "Free" : dollars(spareCost)}</span>
+                  </p>
+                )}
+              </div>
             )}
             <p className="mt-5 flex items-baseline justify-between gap-4 text-[17px] font-medium text-black">
               <span>{qty === 1 ? "Subtotal" : "Total"}</span>
