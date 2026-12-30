@@ -343,11 +343,11 @@ export function SpotsLeft({ countDown = false, className = "" }: { countDown?: b
   const counts = countDown && n >= 100 && n < COUNT_FROM;
   const { ref, shown } = useCountDown(n, counts);
   return (
-    <p ref={ref} className={`flex items-center gap-2.5 font-inter text-[17px] font-medium leading-tight text-black max-[24rem]:text-[15px] ${className}`}>
+    <p ref={ref} className={`flex items-center gap-2 font-inter text-[15px] font-medium leading-tight text-black ${className}`}>
       <span className="sr-only">{n}</span>
       <span aria-hidden className="flex gap-1">
         {[...String(shown ?? n)].map((d, i) => (
-          <span key={i} className="relative grid h-11 w-8 place-items-center sm:h-10 overflow-hidden rounded-md bg-[#111] font-brand text-[1.625rem] font-bold leading-none tabular-nums text-white after:absolute after:inset-x-0 after:top-1/2 after:h-px after:bg-white/20">
+          <span key={i} className="relative grid h-9 w-6.5 place-items-center overflow-hidden rounded-[5px] bg-[#111] font-brand text-[1.3125rem] sm:h-8 font-bold leading-none tabular-nums text-white after:absolute after:inset-x-0 after:top-1/2 after:h-px after:bg-white/20">
             <span data-digit className={counts && shown === null ? "plate-wait" : ""}>{d}</span>
           </span>
         ))}
