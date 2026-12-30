@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ComponentType, type CSSProperties } f
 import { PhoneMap } from "@/components/v2/buy-box/map-phone";
 import { DOES, FLAGS, STOPS, USE } from "@/components/v2/buy-box/places";
 import { Chevron, nick, useWide } from "@/components/v2/buy-box/shared";
+import { NewHead } from "@/components/v2/buy-box/new-head";
 import { ToolList } from "@/components/v2/buy-box/tools-phone";
 import { V2_TOOLS, type ToolId } from "@/lib/v2";
 
@@ -86,6 +87,7 @@ export function TwoByFour({ open }: Props) {
           );
         })}
       </ul>
+      <NewHead className="mt-8 min-[40rem]:mt-4 sm:mt-6" />
     </section>
   );
 }

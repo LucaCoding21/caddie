@@ -65,9 +65,7 @@ function Page() {
         <div className="@container pt-8 sm:col-start-2 sm:row-start-2 sm:pt-5 roomy:pt-7">
           <p className="mb-5 flex items-baseline gap-2.5 font-inter sm:mb-4 roomy:mb-5">
             <span className="text-2xl font-semibold tabular-nums text-black">{dollars(V2_EACH[qty])}{qty > 1 && <span className="text-[17px] font-medium"> each</span>}</span>
-            <s className="text-[17px] tabular-nums text-zinc-500">
-              <span className="sr-only">Was </span>{dollars(V2_PREORDER.msrpCents)}
-            </s>
+            <span className="text-[17px] tabular-nums text-zinc-500">MSRP <s>{dollars(V2_PREORDER.msrpCents)}</s></span>
           </p>
           <Quantity />
           <WhichOne className="mt-6 sm:mt-3 roomy:mt-4" />

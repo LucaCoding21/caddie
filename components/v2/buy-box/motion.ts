@@ -16,13 +16,15 @@ const CALM = "(prefers-reduced-motion: no-preference)";
  *   data-slide-group  a row to swipe: what's inside each child comes in from the right, one
  *                    after another. Never the child itself, or scroll snapping follows it
  *   data-push        a picture that comes in from the left edge of the screen and stops
+ *   data-off         a part that slides off the one it sits on; the value is how far it has come, in
+ *                    % of its own width and height
  *   data-draw        a line that draws from the left; the value is a delay in seconds
  *   data-open        a full-width section that opens out from a rounded, narrower one
  *   data-grow        a framed picture that widens to its full size on wide screens, while the
  *                    [data-settle] photos inside ease back from a closer view
  *   data-cover       a section that rises over the one before it like a sheet, while that
  *                    one's [data-under] falls behind
- * Everything plays once, except data-push, data-open, data-grow and data-cover, which follow the scroll. Nothing already on
+ * Everything plays once, except data-push, data-off, data-open, data-grow and data-cover, which follow the scroll. Nothing already on
  * screen is hidden first, and with reduced motion none of it runs. `key` sets it up again
  * when the section's contents are swapped.
  */
@@ -51,6 +53,10 @@ export function useScrollMotion(scope: RefObject<HTMLElement | null>, key: unkno
           );
         for (const el of find("[data-push]").filter((e) => e.offsetWidth))
           gsap.fromTo(el, { xPercent: -70 }, { xPercent: 0, ease: "power1.out", scrollTrigger: { trigger: el.parentElement, start: "top 98%", end: "top 62%", scrub: true } });
+        for (const el of find("[data-off]")) {
+          const [x, y] = el.dataset.off!.split(" ").map(Number);
+          gsap.fromTo(el, { xPercent: -x, yPercent: -y }, { xPercent: 0, yPercent: 0, ease: "power1.inOut", scrollTrigger: { trigger: el, start: "center 78%", end: "center 48%", scrub: true } });
+        }
         for (const el of find("[data-open]"))
           gsap.fromTo(
             el,

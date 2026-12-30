@@ -148,12 +148,12 @@ export const dollars = (cents: number) => `$${cents / 100}`;
     won't open a checkout that comes to more than this. */
 export const V2_EACH: Record<V2Qty, number> = { 1: V2_PREORDER.priceCents, 2: 3200, 4: 2800 };
 export const v2Total = (qty: V2Qty) => V2_EACH[qty] * qty;
-/** What the same order comes to at the regular price. Shown crossed out. */
+/** What the same order comes to at the MSRP. Shown crossed out. */
 export const v2Was = (qty: V2Qty) => V2_PREORDER.msrpCents * qty;
 /** How many engravings are paid for: every named tool, except in a pack of four, where they're free. */
 export const v2PaidEngravings = (units: { engraving: string }[]) =>
   units.length === V2_PREORDER.pack ? 0 : units.filter((u) => u.engraving.trim()).length;
-/** Against the regular price. Shipping isn't counted, so it never says more than it should. */
+/** Against the MSRP. Shipping isn't counted, so it never says more than it should. */
 export const v2Saving = (qty: V2Qty) => v2Was(qty) - v2Total(qty);
 
 export const V2_SPECS = {
@@ -182,7 +182,7 @@ export const V2_STEPS = [
 export const V2_FAQS = [
   {
     q: "How much does V2 cost?",
-    a: `When you pre-order, one is ${dollars(v2Total(1))}, two are ${dollars(v2Total(2))} and four are ${dollars(v2Total(4))}. The regular price is ${dollars(V2_PREORDER.msrpCents)} each. Shipping is free on two or four, and added at checkout on one.`,
+    a: `When you pre-order, one is ${dollars(v2Total(1))}, two are ${dollars(v2Total(2))} and four are ${dollars(v2Total(4))}. The MSRP is ${dollars(V2_PREORDER.msrpCents)} each. Shipping is free on two or four, and added at checkout on one.`,
   },
   {
     q: "When will it ship?",

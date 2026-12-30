@@ -218,7 +218,7 @@ export function Quantity({ className = "" }: { className?: string }) {
               <span className="whitespace-nowrap">{dollars(V2_EACH[n])}{n > 1 && " each"}</span>
             </span>
             <span className="mt-0.5 whitespace-nowrap text-sm leading-tight tabular-nums text-zinc-500">
-              <span className="sr-only">Was </span><s>{dollars(V2_PREORDER.msrpCents)}</s> each
+              MSRP <s>{dollars(V2_PREORDER.msrpCents)}</s>
             </span>
             {n > 1 && (
               <span className="mt-1 whitespace-nowrap text-xs font-medium leading-snug text-[#17693a] @min-[27.5rem]:text-[13px]">

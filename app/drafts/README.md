@@ -43,7 +43,7 @@ the values): `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_STOREFRONT_TOKEN`,
   Two and four ship free (the store's own "free over $50" rule).
 - The page never states a shipping price. It shows up at checkout.
 - The pack choices show the price each. The button shows the total.
-- $69 is shown crossed out, like a normal sale, with no percent off.
+- $69 is shown crossed out as the MSRP, with no percent off.
 - Engraving is free on four and $5 a tool on one or two. The $5 is its own item in Shopify ("Caddie
   Companion V2 Engraving"), added to the cart by `/api/preorder`.
 - The first batch is 327, which is also the stock in Shopify, so it can't oversell.
@@ -92,6 +92,7 @@ The course photos in `public/v2` are AI concept images, not product photos. Keep
 | `components/v2/buy-box/eight.tsx` | The hole from above and the 2 by 4 grid, plus four unused takes |
 | `components/v2/buy-box/map-phone.tsx`, `tools-phone.tsx` | The same two sections on phones and tablets: a map to swipe, and a list with nothing to press |
 | `components/v2/buy-box/motion.ts` | The GSAP scroll motion, set with `data-` attributes |
+| `components/v2/buy-box/new-head.tsx` | "The brush head is replaceable", two layers rendered from the 3D model |
 | `components/v2/buy-box/compare.tsx` | The "Half the bulk" size comparison, to scale |
 | `components/v2/buy-box/preorder.tsx` | "Pre-order yours", the ticket |
 | `components/v2/drafts/` | One file per page draft |
