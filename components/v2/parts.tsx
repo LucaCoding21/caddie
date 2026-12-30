@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useEffectEvent, useId, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useBuild } from "@/components/v2/build";
 import { dollars, V2_COLORS, V2_COUNT, V2_EACH, V2_ENGRAVE_MAX, V2_FAQS, V2_PREORDER, V2_PREVIEW_NOTE, V2_SIZES, v2Saving, type V2Color, type V2Qty } from "@/lib/v2";
 
@@ -131,8 +131,39 @@ export function FlagShape({ color, className = "", holes = true }: { color: stri
   );
 }
 
-/** A name for the tool on the stage: typed here, it shows up on its flag in 3D. Free on four,
-    otherwise it says what it adds and the price on the button goes up with it. */
+/** The biggest lettering that fits the flag in `EngravedFlag`, sized the way the 3D tool does it. */
+function engravingSize(text: string) {
+  const x = document.createElement("canvas").getContext("2d");
+  if (!x) return 60;
+  x.font = `600 100px ${getComputedStyle(document.documentElement).getPropertyValue("--font-inter") || "sans-serif"}`;
+  return Math.min(160, (535 / Math.max(1, x.measureText(text).width)) * 100);
+}
+
+/** The flag up close with the name on it, in the colors picked. Renders of the 3D tool straight on,
+    one for each panel color with the blue flag, and the other flags laid over it. */
+function EngravedFlag({ className = "" }: { className?: string }) {
+  const { panel, flag, engraving } = useBuild();
+  const name = engraving.trim();
+  // The placeholder's size is fixed, since the server can't measure.
+  const size = useMemo(() => (name ? engravingSize(name) : 104), [name]);
+  return (
+    <span aria-hidden className={`block overflow-hidden rounded-xl bg-[#f7f8f8] py-4 pl-4 ${className}`}>
+      <span className="relative block aspect-[1454/416]">
+        <Image src={`/v2/engrave-${panel.toLowerCase()}.webp`} alt="" fill sizes="(min-width: 40rem) 320px, 92vw" />
+        {flag !== "Blue" && <Image src={`/v2/engrave-flag-${flag.toLowerCase()}.webp`} alt="" fill sizes="(min-width: 40rem) 320px, 92vw" />}
+        <svg viewBox="0 0 1454 416" className="absolute inset-0 h-full w-full">
+          <text x="880" y={228 + size * 0.3} fontSize={size} textAnchor="middle" className={`fill-[#eceef0] font-inter font-semibold ${name ? "" : "opacity-50"}`}>
+            {name || "Your name"}
+          </text>
+        </svg>
+      </span>
+    </span>
+  );
+}
+
+/** A name for the tool on the stage: typed here, it shows up on its flag in 3D. On a phone the stage
+    is far up the page by now, so the flag is shown again right above. Free on four, otherwise it says
+    what it adds and the price on the button goes up with it. */
 export function EngravingField({ className = "" }: { className?: string }) {
   const { qty, engraving, setEngraving, setAction } = useBuild();
   const id = useId();
@@ -141,8 +172,11 @@ export function EngravingField({ className = "" }: { className?: string }) {
   });
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 flex justify-between gap-2 whitespace-nowrap font-inter text-sm text-zinc-500">
-        Engraving <span>{qty === V2_PREORDER.pack ? "Free" : `+${dollars(V2_PREORDER.engraveCents)}${qty > 1 ? " each" : ""}`}</span>
+      <label htmlFor={id} className="mb-1.5 block font-inter text-sm text-zinc-500">
+        <EngravedFlag className="mb-3 sm:hidden" />
+        <span className="flex justify-between gap-2 whitespace-nowrap">
+          Engraving <span>{qty === V2_PREORDER.pack ? "Free" : `+${dollars(V2_PREORDER.engraveCents)}${qty > 1 ? " each" : ""}`}</span>
+        </span>
       </label>
       <div className="relative">
         <input

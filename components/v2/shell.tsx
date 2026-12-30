@@ -68,7 +68,7 @@ function V2Header({ dark }: { dark: boolean }) {
       <div className="pointer-events-auto hidden items-center gap-5 rounded-full bg-white/95 py-2 pl-7 pr-2.5 shadow-[0_3px_16px_-4px_rgba(0,0,0,0.2)] backdrop-blur sm:flex">
         <span className="flex flex-col leading-tight">
           <span className="text-base font-medium text-black">Caddie Companion V2</span>
-          <span className="text-[13px] text-zinc-600">Expected in {V2_PREORDER.ships}</span>
+          <span className="text-sm font-semibold text-black">Expected in {V2_PREORDER.ships}</span>
         </span>
         <PreorderButton className="!min-h-10 !rounded-full !px-5 !text-sm">
           Pre-order<span className="mx-2 text-white/50" aria-hidden>·</span>

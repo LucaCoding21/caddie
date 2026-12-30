@@ -32,6 +32,9 @@ the values): `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_STOREFRONT_TOKEN`,
 - On phones those two sections are one, "What's on it": a swipeable photo per tool, with its place
   on the course written on it (`tools-phone.tsx`). Tiles to pick a tool under it were one control too many. A map and a photo
   per place were both confusing that small. The other phone takes are at `/drafts/v2/phone`.
+- On phones and tablets the flag shows up again right above the engraving box, with the name on it as you type, because the
+  3D view is a screen further up by then. It's `EngravedFlag` in `parts.tsx`: renders of the 3D tool straight on
+  (`engrave-*.webp`), so shoot them again if the model changes.
 - No drawn tool icons, no "Drag to spin" label, no headline when the tools fan out.
 - Blue is only for the pre-order button and the current selection. The one exception is the green
   "You're saving" line.

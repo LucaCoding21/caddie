@@ -69,10 +69,11 @@ function Page() {
           </p>
           <Quantity />
           <WhichOne className="mt-6 sm:mt-3 roomy:mt-4" />
-          <div className="mt-7 grid grid-cols-2 @min-[27.5rem]:grid-cols-[auto_auto_minmax(0,1fr)] @min-[27.5rem]:gap-x-6 sm:mt-4 roomy:mt-7">
+          {/* Phones: colors, then the name under them. Tablets: the two color rows beside the flag. */}
+          <div className="mt-7 grid grid-cols-2 min-[40rem]:grid-cols-[auto_minmax(0,1fr)] min-[40rem]:content-start min-[40rem]:gap-x-12 sm:mt-4 sm:grid-cols-2 sm:gap-x-0 sm:@min-[27.5rem]:grid-cols-[auto_auto_minmax(0,1fr)] sm:@min-[27.5rem]:gap-x-6 roomy:mt-7">
             <Swatches part="flag" small />
             <Swatches part="panel" small />
-            <EngravingField className="col-span-2 mt-5 sm:mt-3 @min-[27.5rem]:col-span-1 @min-[27.5rem]:mt-0" />
+            <EngravingField className="col-span-2 mt-5 min-[40rem]:col-span-1 min-[40rem]:col-start-2 min-[40rem]:row-span-2 min-[40rem]:row-start-1 min-[40rem]:mt-0 sm:col-span-2 sm:row-auto sm:mt-3 sm:@min-[27.5rem]:col-span-1 sm:@min-[27.5rem]:mt-0" />
           </div>
           <SpareHeads className="mt-4 sm:mt-2.5 roomy:mt-4" />
 
@@ -80,9 +81,9 @@ function Page() {
           <PreorderButton innerRef={cta} className="mt-4 h-14 w-full text-lg sm:mt-3 short:mt-2.5 short:h-12 roomy:mt-4" />
           <Saving className="mt-4 sm:mt-3.5 roomy:mt-4" />
           {/* When it comes, then what if you change your mind. */}
-          <div className="mt-5 flex flex-col gap-x-4 sm:mt-3.5 roomy:mt-5 gap-y-1.5 rounded-lg bg-zinc-100 px-3.5 py-3 font-inter text-[15px] leading-snug text-black min-[26rem]:flex-row min-[26rem]:justify-between min-[26rem]:text-sm">
-            <span>Expected to ship in {V2_PREORDER.ships}</span>
-            <a href="#preorder" className="underline decoration-zinc-400 underline-offset-4 hover:decoration-black">Full refund until it ships</a>
+          <div className="mt-5 flex flex-col gap-x-4 sm:mt-3.5 roomy:mt-5 gap-y-1 rounded-lg bg-zinc-100 px-4 py-3.5 font-inter text-[15px] leading-snug text-black @min-[30rem]:flex-row @min-[30rem]:items-baseline @min-[30rem]:justify-between @min-[30rem]:text-sm">
+            <span className="text-xl font-semibold leading-tight tracking-tight">Expected to ship in {V2_PREORDER.ships}</span>
+            <a href="#preorder" className="w-fit underline decoration-zinc-400 underline-offset-4 hover:decoration-black">Full refund until it ships</a>
           </div>
         </div>
       </section>
