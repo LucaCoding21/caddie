@@ -12,7 +12,7 @@ import {
   type SetStateAction,
 } from "react";
 import { trackMetaEvent } from "@/lib/meta-pixel";
-import { V2_COLORS, V2_ENGRAVE_MAX, V2_PREORDER, v2PaidEngravings, v2Total, v2Was, type ActionId, type V2Color, type V2Qty, type V2Unit } from "@/lib/v2";
+import { V2_COLORS, V2_EACH, V2_ENGRAVE_MAX, V2_PREORDER, v2PaidEngravings, v2Total, v2Was, type ActionId, type V2Color, type V2Qty, type V2Unit } from "@/lib/v2";
 
 type Status = "idle" | "sending" | "preview" | "error";
 
@@ -139,7 +139,7 @@ export function BuildProvider({
           currency: "USD",
           num_items: qty,
           content_type: "product",
-          contents: [{ id: V2_PREORDER.variantId ?? "v2-preorder", quantity: qty, item_price: V2_PREORDER.priceCents / 100 }],
+          contents: [{ id: V2_PREORDER.variantId ?? "v2-preorder", quantity: qty, item_price: V2_EACH[qty] / 100 }],
         });
         window.location.href = json.checkoutUrl;
         return;

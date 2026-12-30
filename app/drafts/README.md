@@ -38,9 +38,12 @@ the values): `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_STOREFRONT_TOKEN`,
 
 ## The pre-order
 
-- One is $39, two are $78, four are $156. Two and four ship free (the store's own "free over $50" rule).
+- One is $39, two are $32 each ($64), four are $28 each ($112). The packs are two automatic discounts in
+  Shopify, "V2 two-pack" and "V2 four-pack". Change them and `V2_EACH` in `lib/v2.ts` together.
+  Two and four ship free (the store's own "free over $50" rule).
 - The page never states a shipping price. It shows up at checkout.
-- $69 is shown crossed out with "43% off", like a normal sale.
+- The pack choices show the price each. The button shows the total.
+- $69 is shown crossed out, like a normal sale, with no percent off.
 - Engraving is free on four and $5 a tool on one or two. The $5 is its own item in Shopify ("Caddie
   Companion V2 Engraving"), added to the cart by `/api/preorder`.
 - The first batch is 327, which is also the stock in Shopify, so it can't oversell.

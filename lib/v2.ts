@@ -115,11 +115,12 @@ export const V2_SWAPS: { id: SwapId; name: string; short: string; how: string }[
 export const V2_ENGRAVE_MAX = 12;
 
 /**
- * The pre-order: one, two or four of the same Shopify variant, never discounted beyond the $39.
+ * The pre-order: one, two or four of the same Shopify variant, cheaper each the more you buy.
  * The store's own "free over $50" rule makes shipping free from two up. Engraving is free on
  * `pack`, the four, and an add-on of `engraveCents` a tool on one or two.
  */
 export const V2_PREORDER = {
+  /** What one costs. The packs are in `V2_EACH`. */
   priceCents: 3900,
   msrpCents: 6900,
   pack: 4,
@@ -142,14 +143,18 @@ export const V2_COUNT: Record<V2Qty, string> = { 1: "One", 2: "Two", 4: "Four" }
 export type V2Unit = { panel: V2Color; flag: V2Color; engraving: string };
 
 export const dollars = (cents: number) => `$${cents / 100}`;
-export const v2Total = (qty: V2Qty) => V2_PREORDER.priceCents * qty;
+/** What each one costs in a pack. Shopify charges the full price less an automatic discount ("V2 two-pack",
+    $7 off each, and "V2 four-pack", $11 off each), so change both places together. `/api/preorder`
+    won't open a checkout that comes to more than this. */
+export const V2_EACH: Record<V2Qty, number> = { 1: V2_PREORDER.priceCents, 2: 3200, 4: 2800 };
+export const v2Total = (qty: V2Qty) => V2_EACH[qty] * qty;
 /** What the same order comes to at the regular price. Shown crossed out. */
 export const v2Was = (qty: V2Qty) => V2_PREORDER.msrpCents * qty;
 /** How many engravings are paid for: every named tool, except in a pack of four, where they're free. */
 export const v2PaidEngravings = (units: { engraving: string }[]) =>
   units.length === V2_PREORDER.pack ? 0 : units.filter((u) => u.engraving.trim()).length;
 /** Against the regular price. Shipping isn't counted, so it never says more than it should. */
-export const v2Saving = (qty: V2Qty) => (V2_PREORDER.msrpCents - V2_PREORDER.priceCents) * qty;
+export const v2Saving = (qty: V2Qty) => v2Was(qty) - v2Total(qty);
 
 export const V2_SPECS = {
   v1: { long: 5, tall: 1, thick: 1, weight: "12 oz", tools: 6 },
@@ -177,7 +182,7 @@ export const V2_STEPS = [
 export const V2_FAQS = [
   {
     q: "How much does V2 cost?",
-    a: `${dollars(V2_PREORDER.priceCents)} each when you pre-order. The regular price is ${dollars(V2_PREORDER.msrpCents)}. Shipping is free on two or four, and added at checkout on one.`,
+    a: `When you pre-order, one is ${dollars(v2Total(1))}, two are ${dollars(v2Total(2))} and four are ${dollars(v2Total(4))}. The regular price is ${dollars(V2_PREORDER.msrpCents)} each. Shipping is free on two or four, and added at checkout on one.`,
   },
   {
     q: "When will it ship?",

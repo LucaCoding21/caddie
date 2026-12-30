@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useBuild } from "@/components/v2/build";
-import { dollars, V2_COLORS, V2_COUNT, V2_ENGRAVE_MAX, V2_FAQS, V2_PREORDER, V2_PREVIEW_NOTE, V2_SIZES, v2Saving, v2Total, v2Was, type V2Color, type V2Qty } from "@/lib/v2";
+import { dollars, V2_COLORS, V2_COUNT, V2_EACH, V2_ENGRAVE_MAX, V2_FAQS, V2_PREORDER, V2_PREVIEW_NOTE, V2_SIZES, v2Saving, type V2Color, type V2Qty } from "@/lib/v2";
 
 /* Controls every V2 draft shares. Each draft decides layout; these own the
    behaviour, so a colour, a name and the pre-order button work the same everywhere. */
@@ -200,7 +200,7 @@ export function Quantity({ className = "" }: { className?: string }) {
           {n === V2_PREORDER.pack && (
             <span className="absolute left-2 top-2 z-10 whitespace-nowrap rounded bg-black px-1.5 py-px text-[11px] font-medium leading-snug text-white">Best value</span>
           )}
-          <span className="flex h-full flex-col rounded-xl px-2.5 pb-2.5 pt-4 max-[24rem]:px-2 ring-1 ring-inset ring-zinc-300 transition-shadow peer-checked:bg-accent/[.04] peer-checked:ring-2 peer-checked:ring-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-[:hover:not(:checked)]:ring-zinc-500 sm:pt-2">
+          <span className="flex h-full flex-col rounded-xl px-2.5 pb-2.5 pt-4 max-[24rem]:px-2 ring-1 ring-inset ring-zinc-300 transition-shadow peer-checked:bg-accent/[.04] peer-checked:ring-2 peer-checked:ring-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-[:hover:not(:checked)]:ring-zinc-500 sm:pt-3.5">
             <span aria-hidden className="relative mx-auto block h-19 w-full max-w-19 sm:[@media(max-height:42rem)]:h-16 sm:[@media(max-height:42rem)]:max-w-16">
               {pack.slice(0, n).map((u, i) => (
                 <span
@@ -212,10 +212,13 @@ export function Quantity({ className = "" }: { className?: string }) {
                 </span>
               ))}
             </span>
-            <span className="mt-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 leading-tight tabular-nums max-[24rem]:gap-x-1">
-              <span className="w-full text-base font-medium text-black @min-[27.5rem]:w-auto">{V2_COUNT[n]}</span>
-              <span className="text-base font-medium text-black">{dollars(v2Total(n))}</span>
-              <s className="text-sm text-zinc-500 max-[24rem]:text-[13px]"><span className="sr-only">Was </span>{dollars(v2Was(n))}</s>
+            {/* What each one costs. The button says what the order comes to. */}
+            <span className="mt-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-base font-medium leading-tight tabular-nums text-black">
+              <span className="w-full @min-[27.5rem]:w-auto">{V2_COUNT[n]}</span>
+              <span className="whitespace-nowrap">{dollars(V2_EACH[n])}{n > 1 && " each"}</span>
+            </span>
+            <span className="mt-0.5 whitespace-nowrap text-sm leading-tight tabular-nums text-zinc-500">
+              <span className="sr-only">Was </span><s>{dollars(V2_PREORDER.msrpCents)}</s> each
             </span>
             {n > 1 && (
               <span className="mt-1 whitespace-nowrap text-xs font-medium leading-snug text-[#17693a] @min-[27.5rem]:text-[13px]">

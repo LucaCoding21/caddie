@@ -11,7 +11,7 @@ import Stage from "@/components/v2/buy-box/stage";
 import { NotifyMe } from "@/components/v2/notify";
 import { EngravingField, PreorderBar, PreorderButton, Quantity, Saving, SpotsLeft, Swatches, V2Faq, WhichOne } from "@/components/v2/parts";
 import V2Shell from "@/components/v2/shell";
-import { dollars, V2_PREORDER, type ActionId } from "@/lib/v2";
+import { dollars, V2_EACH, V2_PREORDER, type ActionId } from "@/lib/v2";
 
 /** The V2 page. `draft` adds the links between drafts at the bottom, `left` is what remains of
     the first batch. */
@@ -29,7 +29,7 @@ function Page() {
   const stage = useRef<HTMLDivElement>(null);
   const places = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const { setAction } = useBuild();
+  const { qty, setAction } = useBuild();
   const orderAt = useRef<HTMLElement>(null);
   const grass = useRef<HTMLElement>(null);
   const faq = useRef<HTMLElement>(null);
@@ -55,9 +55,6 @@ function Page() {
           <h1 className="font-brand text-[1.8rem] min-[40rem]:text-[2.25rem] font-semibold leading-[1.05] tracking-tight text-black sm:text-[clamp(1.9rem,2.7vw,2.75rem)]">
             Caddie Companion V2
           </h1>
-          <p className="mt-2.5 text-balance font-inter text-[17px] min-[40rem]:whitespace-nowrap min-[40rem]:text-[min(17px,calc(2.5vw-2.2px))] sm:whitespace-normal sm:text-[17px] leading-normal text-zinc-600 sm:mt-2.5">
-            We made the original slimmer, so you can forget it&apos;s in your pocket until you need it.
-          </p>
         </div>
 
         <div ref={stage} className="sm:sticky sm:top-22 sm:col-start-1 sm:row-span-3 sm:row-start-1 sm:self-start">
@@ -65,27 +62,26 @@ function Page() {
         </div>
 
         {/* Everything down to the button has to fit a laptop screen, whichever pack is picked. */}
-        <div className="@container pt-8 sm:col-start-2 sm:row-start-2 sm:pt-5 sm:[@media(max-height:42rem)]:pt-3">
-          <p className="mb-4 flex items-baseline gap-2.5 font-inter sm:mb-3.5">
-            <span className="text-2xl font-semibold tabular-nums text-black">{dollars(V2_PREORDER.priceCents)}</span>
+        <div className="@container pt-8 sm:col-start-2 sm:row-start-2 sm:pt-5 roomy:pt-7">
+          <p className="mb-5 flex items-baseline gap-2.5 font-inter sm:mb-4 roomy:mb-5">
+            <span className="text-2xl font-semibold tabular-nums text-black">{dollars(V2_EACH[qty])}{qty > 1 && <span className="text-[17px] font-medium"> each</span>}</span>
             <s className="text-[17px] tabular-nums text-zinc-500">
               <span className="sr-only">Was </span>{dollars(V2_PREORDER.msrpCents)}
             </s>
-            <span className="text-[17px] font-medium text-[#1b7a3d]">{Math.floor((1 - V2_PREORDER.priceCents / V2_PREORDER.msrpCents) * 100)}% off</span>
           </p>
           <Quantity />
-          <WhichOne className="mt-4 sm:mt-2.5" />
-          <div className="mt-5 grid grid-cols-2 @min-[27.5rem]:grid-cols-[auto_auto_minmax(0,1fr)] @min-[27.5rem]:gap-x-6 sm:mt-4">
+          <WhichOne className="mt-6 sm:mt-3 roomy:mt-4" />
+          <div className="mt-7 grid grid-cols-2 @min-[27.5rem]:grid-cols-[auto_auto_minmax(0,1fr)] @min-[27.5rem]:gap-x-6 sm:mt-5 roomy:mt-7">
             <Swatches part="flag" small />
             <Swatches part="panel" small />
-            <EngravingField className="col-span-2 mt-4 sm:mt-2.5 @min-[27.5rem]:col-span-1 @min-[27.5rem]:mt-0" />
+            <EngravingField className="col-span-2 mt-5 sm:mt-3 @min-[27.5rem]:col-span-1 @min-[27.5rem]:mt-0" />
           </div>
 
-          <SpotsLeft countDown className="mt-5 sm:mt-4 sm:[@media(max-height:42rem)]:mt-2.5" />
-          <PreorderButton innerRef={cta} className="mt-3 h-14 w-full text-lg sm:[@media(max-height:42rem)]:mt-2" />
-          <Saving className="mt-3.5" />
+          <SpotsLeft countDown className="mt-7 sm:mt-5 roomy:mt-8" />
+          <PreorderButton innerRef={cta} className="mt-4 h-14 w-full text-lg sm:mt-3 roomy:mt-4" />
+          <Saving className="mt-4 sm:mt-3.5 roomy:mt-4" />
           {/* When it comes, then what if you change your mind. */}
-          <div className="mt-3.5 flex flex-col gap-x-4 gap-y-1.5 rounded-lg bg-zinc-100 px-3.5 py-3 font-inter text-[15px] leading-snug text-black min-[26rem]:flex-row min-[26rem]:justify-between min-[26rem]:text-sm">
+          <div className="mt-5 flex flex-col gap-x-4 sm:mt-3.5 roomy:mt-5 gap-y-1.5 rounded-lg bg-zinc-100 px-3.5 py-3 font-inter text-[15px] leading-snug text-black min-[26rem]:flex-row min-[26rem]:justify-between min-[26rem]:text-sm">
             <span>Expected to ship in {V2_PREORDER.ships}</span>
             <a href="#preorder" className="underline decoration-zinc-400 underline-offset-4 hover:decoration-black">Full refund until it ships</a>
           </div>
