@@ -295,7 +295,7 @@ const COUNT_FROM = 500;
 const COUNT_MS = 2400;
 
 /** Rolls a number down from `COUNT_FROM` the first time it's properly on screen, slowing as it lands.
-    Until then `shown` is null and the plates are blank, so the real number never flashes first. */
+    Until then `shown` is null and the number is blank, so the real number never flashes first. */
 function useCountDown(n: number, on: boolean) {
   const ref = useRef<HTMLParagraphElement>(null);
   const [shown, setShown] = useState<number | null>(null);
@@ -333,24 +333,20 @@ function useCountDown(n: number, on: boolean) {
   return { ref, shown };
 }
 
-/** What's left of the first batch, on number plates like a golf leaderboard's, so it gets seen.
+/** What's left of the first batch, as one big number so it gets seen.
     Live from Shopify, or only the size of the batch if Shopify won't say: never made up.
     `countDown` rolls it down to that number when the page opens. */
 export function SpotsLeft({ countDown = false, className = "" }: { countDown?: boolean; className?: string }) {
   const { left } = useBuild();
   const n = left ?? V2_PREORDER.batch;
-  // Under 100 it would lose a plate on the way down and shove the words along.
+  // Under 100 it would lose a digit on the way down and shove the words along.
   const counts = countDown && n >= 100 && n < COUNT_FROM;
   const { ref, shown } = useCountDown(n, counts);
   return (
-    <p ref={ref} className={`flex items-center gap-2 font-inter text-[15px] font-medium leading-tight text-black ${className}`}>
+    <p ref={ref} className={`flex items-baseline gap-2 font-inter text-[15px] text-zinc-600 ${className}`}>
       <span className="sr-only">{n}</span>
-      <span aria-hidden className="flex gap-1">
-        {[...String(shown ?? n)].map((d, i) => (
-          <span key={i} className="relative grid h-9 w-6.5 place-items-center overflow-hidden rounded-[5px] bg-[#111] font-brand text-[1.3125rem] sm:h-8 font-bold leading-none tabular-nums text-white after:absolute after:inset-x-0 after:top-1/2 after:h-px after:bg-white/20">
-            <span data-digit className={counts && shown === null ? "plate-wait" : ""}>{d}</span>
-          </span>
-        ))}
+      <span aria-hidden data-digit className={`font-brand text-[1.625rem] font-semibold leading-none tracking-tight tabular-nums text-black ${counts && shown === null ? "count-wait" : ""}`}>
+        {shown ?? n}
       </span>
       {n > 0 ? "left in the first batch" : "left. The first batch is sold out"}
     </p>
