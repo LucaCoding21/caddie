@@ -1,8 +1,8 @@
 # Caddie Companion V2 drafts
 
-Five directions for the V2 launch page, listed at `/drafts/v2`. Current work is on
-the first one, Buy Box: `/drafts/v2/buy-box`. None of it is linked from the live
-site, and the pages are set to noindex.
+Five directions for the V2 launch page, listed at `/drafts/v2`. The first one, Buy Box, became
+the real page at `/v2`. The drafts only open locally: in production they answer 404. The four
+others still say "$1" and are not kept up to date.
 
 ## Run it
 
@@ -33,32 +33,41 @@ the values): `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_STOREFRONT_TOKEN`,
   on the course written on it (`tools-phone.tsx`). Tiles to pick a tool under it were one control too many. A map and a photo
   per place were both confusing that small. The other phone takes are at `/drafts/v2/phone`.
 - No drawn tool icons, no "Drag to spin" label, no headline when the tools fan out.
-- Blue is only for the reserve button and the current selection.
+- Blue is only for the pre-order button and the current selection. The one exception is the green
+  "You're saving" line.
+
+## The pre-order
+
+- One is $39, two are $78, four are $156. Two and four ship free (the store's own "free over $50" rule).
+- The page never states a shipping price. It shows up at checkout.
+- $69 is shown crossed out with "43% off", like a normal sale.
+- Engraving is free on four and $5 a tool on one or two. The $5 is its own item in Shopify ("Caddie
+  Companion V2 Engraving"), added to the cart by `/api/preorder`.
+- The first batch is 327, which is also the stock in Shopify, so it can't oversell.
+- Always "Expected to ship in March". Refundable until it ships, engraved or not.
+- The pre-order button has to show without scrolling on a laptop, whichever pack is picked. That is
+  why the colors and the engraving share a row, and why there is no small print beside the price.
+- Inputs read themselves once React is running (`useEarlyPick` in `parts.tsx`). Without it, tapping
+  "Four" on a slow phone showed four and ordered one.
 
 ## Still open
 
 - The label on the golf map is the angled line. Four other versions are still in `map-labels.tsx`, not shown.
-- "Reserve your spot" (`WhyDollar` in `dollar.tsx`) is a ticket for the V2 they picked, with what the $1 gets them. The promises come from the client's own V2 page. "Why $1?" in the hero scrolls down to it. William doesn't want it to say V2 isn't made yet or talk about getting in line. The two earlier layouts are still there, not shown.
 - Not tried on a real phone or in Safari yet.
 
 ## V2 messages outside the V2 page
 
-- Buy page: `components/v2-after-buy.tsx`, under the questions, for people who read it all and didn't order. Never above the order button.
-- V2 page: "Not ready to reserve?" (`components/v2/notify.tsx`) emails the address to the contact inboxes through `/api/notify`. Needs `RESEND_API_KEY`, like the contact form.
-- Order email: `shopify/order-email-v2.html`, to paste into Shopify. The $1 product's name must contain "reservation".
+- V2 page: "Not ready yet?" (`components/v2/notify.tsx`) emails the address to the contact inboxes through `/api/notify`. Needs `RESEND_API_KEY`, like the contact form.
+- Order email: `shopify/order-email-v2.html`, to paste into Shopify. The pre-order product's name must contain "V2", which keeps this out of its own order emails.
 - Follow-up ads: `marketing/v2-ads/`. They and the email and thank-you mockups are drawn at `/drafts/v2/promos`.
-- Meta gets `ReserveV2` and `NotifyV2`, never `InitiateCheckout`. A paid $1 order may still reach Meta as a Purchase from Shopify.
+- Meta gets the standard `InitiateCheckout` for a pre-order, with its real total, and `NotifyV2` for an email signup.
 
 ## Before it goes live
 
-1. Done: the $1 product is in Shopify ("Caddie Companion V2 Reservation": no shipping, no stock
-   count, only on the website channel), and `SHOPIFY_V2_RESERVE_VARIANT_ID` is on Vercel for
-   production and preview. It takes effect on the next deploy. Tax stays on, so checkout can show
-   a little more than $1.
-2. Done: the client said yes to the refund and launch price promises (told to William, 2026-12-28).
-3. Move the chosen page to its real route and link it from the homepage.
-4. Delete `app/drafts`, `lib/v2-drafts.ts`, the switcher, the unused drafts and
-   their images in `public/v2`.
+The launch checklist is kept outside the repo.
+
+Later: delete `app/drafts`, `lib/v2-drafts.ts`, the switcher, the unused drafts and their images in
+`public/v2`.
 
 The eight photos of the tools at work (`public/v2/work-*.webp`) were made with ChatGPT from a
 scene drawn at true size with the 3D model, then checked by laying the model's outline back over
@@ -79,8 +88,10 @@ The course photos in `public/v2` are AI concept images, not product photos. Keep
 | `components/v2/buy-box/map-phone.tsx`, `tools-phone.tsx` | The same two sections on phones and tablets: a map to swipe, and a list with nothing to press |
 | `components/v2/buy-box/motion.ts` | The GSAP scroll motion, set with `data-` attributes |
 | `components/v2/buy-box/compare.tsx` | The "Half the bulk" size comparison, to scale |
-| `components/v2/buy-box/dollar.tsx` | "Reserve your spot" |
+| `components/v2/buy-box/preorder.tsx` | "Pre-order yours", the ticket |
 | `components/v2/drafts/` | One file per page draft |
-| `app/api/reserve/route.ts` | The $1 reservation checkout |
+| `app/api/preorder/route.ts` | The pre-order checkout |
+| `lib/v2-stock.ts` | What is left of the first batch, from Shopify |
+| `components/order-bar.tsx` | The order button that stays on screen on the homepage, on phones |
 
-The Buy Box is also the real V2 page at `/v2` (`app/v2/page.tsx`), linked from the nav, the phone menu and the homepage section `components/v2-teaser.tsx`. It is hidden from search until the $1 product is live. Its cutout, `public/v2/tool-top.webp`, was rendered from the 3D model.
+The Buy Box is also the real V2 page at `/v2` (`app/v2/page.tsx`), linked from the nav, the phone menu and the homepage section `components/v2-teaser.tsx`. It is hidden from search until it launches. Its cutout, `public/v2/tool-top.webp`, was rendered from the 3D model.

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import { useBuild } from "@/components/v2/build";
-import { Engraving, FlagShape, PreviewNote, ReserveBar, ReserveButton, Swatches, V2Faq } from "@/components/v2/parts";
+import { Engraving, FlagShape, PreviewNote, PreorderBar, PreorderButton, Swatches, V2Faq } from "@/components/v2/parts";
 import V2Shell from "@/components/v2/shell";
 import Tool3D from "@/components/v2/tool-3d";
 import { V2_COLORS, V2_STEPS, V2_SWAPS, V2_TOOLS, type ActionId, type V2Color } from "@/lib/v2";
@@ -85,7 +85,7 @@ function Page() {
           <Swatches part="panel" className="max-sm:hidden" />
           <Engraving label="Name or initials" placeholder="What goes on it?" />
           <div>
-            <ReserveButton innerRef={cta} className="h-14 w-full whitespace-nowrap text-lg sm:h-12 sm:w-[clamp(13rem,20vw,18rem)] sm:text-base" />
+            <PreorderButton innerRef={cta} className="h-14 w-full whitespace-nowrap text-lg sm:h-12 sm:w-[clamp(13rem,20vw,18rem)] sm:text-base" />
           </div>
           <Swatches part="panel" className="sm:hidden" />
           <p className="font-inter text-[15px] text-zinc-600 sm:col-span-4 sm:-mt-4">
@@ -172,11 +172,11 @@ function Page() {
           <BigFlag text={name || "Your name"} color={hex(flag)} max={15} />
         </div>
         <div className="mt-8 flex flex-col gap-4 px-5 sm:flex-row sm:items-center sm:gap-8 sm:px-8">
-          <ReserveButton className="h-14 w-full text-lg sm:w-auto sm:!px-10" />
+          <PreorderButton className="h-14 w-full text-lg sm:w-auto sm:!px-10" />
           <p className="font-inter text-[17px] text-zinc-600">$1 holds this build. Take it back any time before you order.</p>
         </div>
       </section>
-      <ReserveBar after={cta} />
+      <PreorderBar after={cta} />
     </>
   );
 }

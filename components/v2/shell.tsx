@@ -5,17 +5,18 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MobileMenu } from "@/components/mobile-menu";
 import SiteFooter from "@/components/site-footer";
-import { BuildProvider } from "@/components/v2/build";
-import { ReserveButton, ReserveNotice } from "@/components/v2/parts";
-import type { V2Color } from "@/lib/v2";
+import { BuildProvider, useBuild } from "@/components/v2/build";
+import { PreorderButton, PreorderNotice } from "@/components/v2/parts";
+import { dollars, V2_PREORDER, type V2Color } from "@/lib/v2";
 import { DRAFTS } from "@/lib/v2-drafts";
 
 /**
  * The homepage's header, pointed at V2: same logo, links and floating pill, with
- * the $1 reservation in place of Order. The pill never hides, so the button is
+ * the V2 pre-order in place of Order. The pill never hides, so the button is
  * always on screen; only the logo slides away as you read down.
  */
 function V2Header({ dark }: { dark: boolean }) {
+  const { total, was } = useBuild();
   const [over, setOver] = useState(dark);
   const [up, setUp] = useState(true);
   const last = useRef(0);
@@ -67,14 +68,15 @@ function V2Header({ dark }: { dark: boolean }) {
       <div className="pointer-events-auto hidden items-center gap-5 rounded-full bg-white/95 py-2 pl-7 pr-2.5 shadow-[0_3px_16px_-4px_rgba(0,0,0,0.2)] backdrop-blur sm:flex">
         <span className="flex flex-col leading-tight">
           <span className="text-base font-medium text-black">Caddie Companion V2</span>
-          <span className="text-[13px] text-zinc-600">Refundable until you order</span>
+          <span className="text-[13px] text-zinc-600">Expected in {V2_PREORDER.ships}</span>
         </span>
-        <ReserveButton className="!min-h-10 !rounded-full !px-5 !text-sm">
-          Reserve<span className="mx-2 text-white/50" aria-hidden>·</span>
-          <span className="font-semibold tabular-nums">$1</span>
-        </ReserveButton>
+        <PreorderButton className="!min-h-10 !rounded-full !px-5 !text-sm">
+          Pre-order<span className="mx-2 text-white/50" aria-hidden>·</span>
+          <span className="font-semibold tabular-nums">{dollars(total)}</span>
+          <s className="ml-1.5 text-white/60 tabular-nums"><span className="sr-only">instead of </span>{dollars(was)}</s>
+        </PreorderButton>
       </div>
-      <div className="pointer-events-auto sm:hidden"><MobileMenu light={over} cta={<ReserveButton className="menu-link h-14 w-full text-lg" />} /></div>
+      <div className="pointer-events-auto sm:hidden"><MobileMenu light={over} cta={<PreorderButton className="menu-link h-14 w-full text-lg" />} /></div>
     </header>
   );
 }
@@ -86,6 +88,7 @@ export default function V2Shell({
   dark = false,
   flag,
   panel,
+  left,
 }: {
   /** Left out on the real page, which has no way on to the next draft. */
   draft?: (typeof DRAFTS)[number]["slug"];
@@ -94,11 +97,13 @@ export default function V2Shell({
   dark?: boolean;
   flag?: V2Color;
   panel?: V2Color;
+  /** What remains of the first batch, or null when it isn't known. */
+  left?: number | null;
 }) {
   const at = DRAFTS.findIndex((d) => d.slug === draft);
   const next = DRAFTS[(at + 1) % DRAFTS.length];
   return (
-    <BuildProvider flag={flag} panel={panel}>
+    <BuildProvider flag={flag} panel={panel} left={left}>
       <div className="relative z-10 bg-background" style={{ marginBottom: "var(--footer-h)" }}>
         <V2Header dark={dark} />
         <main>{children}</main>
@@ -113,7 +118,7 @@ export default function V2Shell({
         </nav>}
       </div>
       <SiteFooter />
-      <ReserveNotice />
+      <PreorderNotice />
     </BuildProvider>
   );
 }

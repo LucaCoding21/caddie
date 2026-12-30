@@ -92,6 +92,7 @@ export default function AboutCta() {
             </p>
             <Link
               ref={ctaRef}
+              data-order
               href="/select-color"
               className="mt-8 inline-flex items-center rounded-md bg-accent px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
             >

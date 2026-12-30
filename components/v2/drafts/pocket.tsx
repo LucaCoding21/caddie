@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { useBuild } from "@/components/v2/build";
-import { Engraving, PreviewNote, ReserveBar, ReserveButton, Swatches, V2Faq } from "@/components/v2/parts";
+import { Engraving, PreviewNote, PreorderBar, PreorderButton, Swatches, V2Faq } from "@/components/v2/parts";
 import V2Shell from "@/components/v2/shell";
 import Tool3D from "@/components/v2/tool-3d";
 import { TrueScale } from "@/components/v2/true-scale";
@@ -62,7 +62,7 @@ function Page() {
       <Story />
       <Size />
       <Dollar />
-      <ReserveBar after={cta} />
+      <PreorderBar after={cta} />
     </>
   );
 }
@@ -83,7 +83,7 @@ function Hero({ cta }: { cta: React.RefObject<HTMLButtonElement | null> }) {
           Half the size. Still everything but the swing.
         </p>
         <div className="mt-6 sm:flex sm:items-center sm:gap-6">
-          <ReserveButton innerRef={cta} className="h-14 w-full text-lg sm:w-auto sm:!px-10" />
+          <PreorderButton innerRef={cta} className="h-14 w-full text-lg sm:w-auto sm:!px-10" />
           <PreviewNote className="mt-3 text-zinc-600 sm:mt-0 sm:text-white/85" />
         </div>
       </div>
@@ -173,7 +173,7 @@ function Story() {
             <Swatches part="panel" />
           </div>
           <Engraving className="mt-6 max-w-lg" label="Engrave the flag" />
-          <ReserveButton className="mt-8 h-14 w-full max-w-lg text-lg" />
+          <PreorderButton className="mt-8 h-14 w-full max-w-lg text-lg" />
           <p className="mt-4 max-w-lg font-inter text-[15px] leading-relaxed text-zinc-600">
             $1 holds your place and this build. It&apos;s refundable until you order.
           </p>
@@ -207,7 +207,7 @@ function Dollar() {
       <div className="grid gap-14 sm:grid-cols-[1fr_1.4fr] sm:gap-20">
         <div>
           <h2 className="font-brand text-4xl font-medium leading-[1.05] tracking-tight text-black sm:text-6xl">What the dollar does</h2>
-          <ReserveButton className="mt-8 h-14 w-full text-lg sm:mt-10 sm:w-auto sm:!px-10" />
+          <PreorderButton className="mt-8 h-14 w-full text-lg sm:mt-10 sm:w-auto sm:!px-10" />
         </div>
         <ol className="border-t border-black">
           {V2_STEPS.map((s) => (

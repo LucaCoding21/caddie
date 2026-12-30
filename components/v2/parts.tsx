@@ -1,13 +1,26 @@
 "use client";
 
-import { useEffect, useId, useState, type ReactNode, type RefObject } from "react";
+import Image from "next/image";
+import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useBuild } from "@/components/v2/build";
-import { V2_COLORS, V2_ENGRAVE_MAX, V2_FAQS, V2_PREVIEW_NOTE, type V2Color } from "@/lib/v2";
+import { dollars, V2_COLORS, V2_COUNT, V2_ENGRAVE_MAX, V2_FAQS, V2_PREORDER, V2_PREVIEW_NOTE, V2_SIZES, v2Saving, v2Total, v2Was, type V2Color, type V2Qty } from "@/lib/v2";
 
 /* Controls every V2 draft shares. Each draft decides layout; these own the
-   behaviour, so a colour, a name and the $1 button work the same everywhere. */
+   behaviour, so a colour, a name and the pre-order button work the same everywhere. */
 
 export const hexOf = (c: V2Color) => V2_COLORS.find((x) => x.id === c)!.hex;
+
+/** On a slow phone people tap before the page is live. The browser takes the tap but React never
+    hears of it, so the page would show one thing and order another. This reads the inputs once
+    everything is running and hands over what they already say. */
+function useEarlyPick<T extends HTMLElement>(apply: (el: T) => void) {
+  const ref = useRef<T>(null);
+  const catchUp = useEffectEvent(() => {
+    if (ref.current) apply(ref.current);
+  });
+  useEffect(() => catchUp(), []);
+  return ref;
+}
 
 /** Four finishes. Native radios underneath, so arrow keys work for free. */
 export function Swatches({
@@ -36,8 +49,12 @@ export function Swatches({
   const name = useId();
   const value = build[part];
   const pick = part === "flag" ? build.setFlag : build.setPanel;
+  const field = useEarlyPick<HTMLFieldSetElement>((el) => {
+    const early = el.querySelector<HTMLInputElement>("input:checked")?.value as V2Color | undefined;
+    if (early && early !== value) pick(early);
+  });
   return (
-    <fieldset className={className}>
+    <fieldset ref={field} className={className}>
       <legend className="mb-1.5 flex gap-1.5 font-inter text-sm">
         <span className={dark ? "text-white/60" : "text-zinc-500"}>{label}</span>
         {showName && <span key={value} className={`swap-in font-medium ${dark ? "text-white" : "text-black"}`}>{valueText(value)}</span>}
@@ -114,35 +131,179 @@ export function FlagShape({ color, className = "", holes = true }: { color: stri
   );
 }
 
-/** The same field with nothing round it: soft gray, and the count only once you type. */
+/** A name for the tool on the stage: typed here, it shows up on its flag in 3D. Free on four,
+    otherwise it says what it adds and the price on the button goes up with it. */
 export function EngravingField({ className = "" }: { className?: string }) {
-  const { engraving, setEngraving, setAction } = useBuild();
+  const { qty, engraving, setEngraving, setAction } = useBuild();
   const id = useId();
+  const input = useEarlyPick<HTMLInputElement>((el) => {
+    if (el.value !== engraving) setEngraving(el.value);
+  });
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-3 block font-inter text-sm text-zinc-500 sm:mb-2">Engraving</label>
+      <label htmlFor={id} className="mb-1.5 flex justify-between gap-2 whitespace-nowrap font-inter text-sm text-zinc-500">
+        Engraving <span>{qty === V2_PREORDER.pack ? "Free" : `+${dollars(V2_PREORDER.engraveCents)}${qty > 1 ? " each" : ""}`}</span>
+      </label>
       <div className="relative">
         <input
+          ref={input}
           id={id}
           type="text"
           value={engraving}
           maxLength={V2_ENGRAVE_MAX}
           onFocus={() => setAction("engrave")}
           onChange={(e) => setEngraving(e.target.value)}
-          placeholder="Name or initials (optional)"
+          placeholder="Name or initials"
           autoComplete="off"
           spellCheck={false}
           enterKeyHint="done"
           // 16px or larger: iOS zooms the whole page into anything smaller.
-          className="h-12 w-full rounded-xl bg-[#f4f5f6] pl-4 pr-16 font-inter text-base text-black outline-none ring-inset transition-shadow placeholder:text-zinc-500 hover:ring-1 hover:ring-zinc-300 focus:ring-1 focus:ring-zinc-500"
+          className={`h-11 w-full rounded-xl bg-[#f4f5f6] pl-3.5 ${engraving ? "pr-14" : "pr-3"} font-inter text-base text-black outline-none ring-inset transition-shadow placeholder:text-zinc-500 hover:ring-1 hover:ring-zinc-300 focus:ring-1 focus:ring-zinc-500`}
         />
         {engraving.length > 0 && (
-          <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center font-inter text-[13px] tabular-nums text-zinc-500">
+          <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center font-inter text-[13px] tabular-nums text-zinc-500">
             {engraving.length}/{V2_ENGRAVE_MAX}
           </span>
         )}
       </div>
     </div>
+  );
+}
+
+/** How the tools lie in each picture: fanned out from the screw they'd turn on, in degrees. */
+const FAN: Record<V2Qty, number[]> = { 1: [-12], 2: [-11, 11], 4: [-21, -7, 7, 21] };
+
+/** One, two or four, each with a picture of what arrives, in the colors picked so far, and its
+    price next to the one it replaces. Native radios underneath. */
+export function Quantity({ className = "" }: { className?: string }) {
+  const { qty, setQty, left, pack } = useBuild();
+  const name = useId();
+  const field = useEarlyPick<HTMLFieldSetElement>((el) => {
+    const now = el.querySelector<HTMLInputElement>("input:checked")?.value;
+    const early = V2_SIZES.find((n) => String(n) === now);
+    if (early && early !== qty) setQty(early);
+  });
+  return (
+    <fieldset ref={field} className={`grid grid-cols-3 gap-2 font-inter sm:gap-2.5 ${className}`}>
+      <legend className="sr-only">How many</legend>
+      {V2_SIZES.map((n) => (
+        <label key={n} className="relative cursor-pointer has-disabled:cursor-not-allowed has-disabled:opacity-50">
+          <input
+            type="radio"
+            name={name}
+            value={n}
+            checked={qty === n}
+            disabled={left !== null && left < n}
+            onChange={() => setQty(n)}
+            className="peer absolute inset-0 cursor-pointer opacity-0"
+          />
+          {n === V2_PREORDER.pack && (
+            <span className="absolute left-2 top-2 z-10 whitespace-nowrap rounded bg-black px-1.5 py-px text-[11px] font-medium leading-snug text-white">Best value</span>
+          )}
+          <span className="flex h-full flex-col rounded-xl px-2.5 pb-2.5 pt-4 max-[24rem]:px-2 ring-1 ring-inset ring-zinc-300 transition-shadow peer-checked:bg-accent/[.04] peer-checked:ring-2 peer-checked:ring-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-[:hover:not(:checked)]:ring-zinc-500 sm:pt-2">
+            <span aria-hidden className="relative mx-auto block h-19 w-full max-w-19 sm:[@media(max-height:42rem)]:h-16 sm:[@media(max-height:42rem)]:max-w-16">
+              {pack.slice(0, n).map((u, i) => (
+                <span
+                  key={i}
+                  className="absolute inset-x-0 top-[56%] -translate-y-1/2 drop-shadow-[0_1px_1px_rgba(0,0,0,.4)]"
+                  style={{ rotate: `${FAN[n][i]}deg`, transformOrigin: n === 1 ? undefined : "7% 50%" }}
+                >
+                  <UnitChip panel={u.panel} flag={u.flag} />
+                </span>
+              ))}
+            </span>
+            <span className="mt-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 leading-tight tabular-nums max-[24rem]:gap-x-1">
+              <span className="w-full text-base font-medium text-black @min-[27.5rem]:w-auto">{V2_COUNT[n]}</span>
+              <span className="text-base font-medium text-black">{dollars(v2Total(n))}</span>
+              <s className="text-sm text-zinc-500 max-[24rem]:text-[13px]"><span className="sr-only">Was </span>{dollars(v2Was(n))}</s>
+            </span>
+            {n > 1 && (
+              <span className="mt-1 whitespace-nowrap text-xs font-medium leading-snug text-[#17693a] @min-[27.5rem]:text-[13px]">
+                Free shipping
+                {n === V2_PREORDER.pack && <span className="block max-[24rem]:tracking-tight">Free engraving</span>}
+              </span>
+            )}
+          </span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+/** With more than one in the order: which one the colors and name below belong to. */
+export function WhichOne({ className = "" }: { className?: string }) {
+  const { qty, units, at, setAt } = useBuild();
+  const name = useId();
+  if (qty === 1) return null;
+  return (
+    <fieldset className={`font-inter ${className}`}>
+      <legend className="mb-2 text-sm text-zinc-500 sm:sr-only">Make each one your own</legend>
+      <div className={`grid gap-2 ${qty === 2 ? "grid-cols-2" : "grid-cols-4"}`}>
+        {units.map((u, i) => (
+          <label key={i} className="relative cursor-pointer">
+            <input
+              type="radio"
+              name={name}
+              checked={at === i}
+              onChange={() => setAt(i)}
+              aria-label={`Number ${i + 1}: ${u.flag} flag, ${u.panel.toLowerCase()} panels${u.engraving.trim() ? `, engraved ${u.engraving.trim()}` : ""}`}
+              className="peer absolute inset-0 cursor-pointer opacity-0"
+            />
+            <span aria-hidden className="grid h-11 place-items-center rounded-lg bg-zinc-100 sm:h-10 px-2 ring-1 ring-inset ring-transparent transition-shadow peer-checked:ring-2 peer-checked:ring-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-[:hover:not(:checked)]:ring-zinc-300">
+              <UnitChip panel={u.panel} flag={u.flag} className="w-full max-w-28" />
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/** A V2 in miniature, in its own colors: one render of the tool, with the flag and the panels
+    tinted through masks cut from that same render. */
+export function UnitChip({ panel, flag, className = "" }: { panel: V2Color; flag: V2Color; className?: string }) {
+  const tint = (part: "flag" | "panel", color: string) => (
+    <span className="absolute inset-0 transition-colors" style={{ backgroundColor: color, mask: `url(/v2/chip-${part}.webp) 0 0 / 100% 100% no-repeat` }} />
+  );
+  return (
+    <span aria-hidden className={`relative block aspect-[440/95] shrink-0 ${className}`}>
+      <Image src="/v2/chip-tool.webp" alt="" fill sizes="110px" className="object-contain" />
+      {panel !== "Black" && tint("panel", hexOf(panel))}
+      {/* The same color twice would vanish, and black needs the most help. */}
+      {tint("flag", flag !== panel ? hexOf(flag) : flag === "Black" ? "#4a4d54" : `color-mix(in srgb, ${hexOf(flag)} 72%, white)`)}
+    </span>
+  );
+}
+
+/** What this order saves against the regular price. The one green thing on the page. */
+export function Saving({ className = "" }: { className?: string }) {
+  const { qty, left } = useBuild();
+  if (left === 0) return null;
+  return (
+    <p className={`flex items-center justify-center gap-2 font-inter text-base font-medium text-[#17693a] ${className}`}>
+      <svg viewBox="0 0 16 16" aria-hidden className="h-4 w-4 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]"><path d="M3 8.5 6.5 12 13 4.5" /></svg>
+      <span>You&apos;re saving <span key={qty} className="swap-in tabular-nums">{dollars(v2Saving(qty))}</span> on this order</span>
+    </p>
+  );
+}
+
+/** What's left of the first batch, on number plates like a golf leaderboard's, so it gets seen.
+    Live from Shopify, or only the size of the batch if Shopify won't say: never made up. */
+export function SpotsLeft({ className = "" }: { className?: string }) {
+  const { left } = useBuild();
+  const n = left ?? V2_PREORDER.batch;
+  return (
+    <p className={`flex items-center gap-2.5 font-inter text-[17px] font-medium leading-tight text-black max-[24rem]:text-[15px] ${className}`}>
+      <span className="sr-only">{n}</span>
+      <span aria-hidden className="flex gap-1">
+        {[...String(n)].map((d, i) => (
+          <span key={i} className="relative grid h-11 w-8 place-items-center sm:h-10 overflow-hidden rounded-md bg-[#111] font-brand text-[1.625rem] font-bold leading-none tabular-nums text-white after:absolute after:inset-x-0 after:top-1/2 after:h-px after:bg-white/20">
+            {d}
+          </span>
+        ))}
+      </span>
+      {n > 0 ? "left in the first batch" : "left. The first batch is sold out"}
+    </p>
   );
 }
 
@@ -193,9 +354,9 @@ export function Engraving({
 }
 
 /** The one action on the page. Always says what it costs. */
-export function ReserveButton({
+export function PreorderButton({
   className = "",
-  children = "Reserve my spot for $1",
+  children,
   variant = "accent",
   innerRef,
 }: {
@@ -204,27 +365,33 @@ export function ReserveButton({
   variant?: "accent" | "white";
   innerRef?: RefObject<HTMLButtonElement | null>;
 }) {
-  const { reserve, status } = useBuild();
+  const { preorder, status, qty, left, total, was } = useBuild();
+  const gone = left !== null && left < qty;
   return (
     <button
       ref={innerRef}
       type="button"
-      onClick={reserve}
-      disabled={status === "sending"}
-      className={`inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl px-6 font-inter text-base font-medium transition-[background-color,scale] duration-150 active:scale-[.98] disabled:cursor-wait disabled:opacity-70 ${
+      onClick={preorder}
+      disabled={status === "sending" || gone}
+      className={`inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl px-6 font-inter text-base font-medium transition-[background-color,scale] duration-150 active:scale-[.98] disabled:opacity-70 ${gone ? "disabled:cursor-not-allowed" : "disabled:cursor-wait"} ${
         variant === "white"
           ? "bg-white text-black hover:bg-zinc-200"
           : "bg-accent text-white hover:bg-accent-hover"
       } ${className}`}
     >
-      {status === "sending" ? "Opening checkout…" : children}
+      {gone ? "Sold out" : status === "sending" ? "Opening checkout…" : children ?? (
+        <>
+          Pre-order {qty === 1 ? "" : `${V2_COUNT[qty].toLowerCase()} `}for {dollars(total)}
+          <s className="ml-2.5 font-normal text-white/70"><span className="sr-only">instead of </span>{dollars(was)}</s>
+        </>
+      )}
     </button>
   );
 }
 
 /** Spoken and shown once the button has been pressed and couldn't leave the page. */
-export function ReserveNotice() {
-  const { status, flag, panel, engraving } = useBuild();
+export function PreorderNotice() {
+  const { status } = useBuild();
   const [closed, setClosed] = useState<string | null>(null);
   // Re-arm every time a new attempt starts.
   if (status === "sending" && closed) setClosed(null);
@@ -233,15 +400,11 @@ export function ReserveNotice() {
     <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex justify-center px-4 sm:bottom-8">
       {show && (
         <div className="pointer-events-auto flex max-w-lg items-start gap-4 rounded-xl bg-[#111] py-4 pl-5 pr-3 font-inter text-[15px] leading-snug text-white shadow-2xl">
-          {status === "preview" ? (
-            <p>
-              Checkout isn&apos;t switched on in this draft. It would open Shopify with a $1
-              reservation for a {flag.toLowerCase()} flag on {panel.toLowerCase()} panels
-              {engraving.trim() ? `, engraved “${engraving.trim()}”` : ""}.
-            </p>
-          ) : (
-            <p>That didn&apos;t go through, and nothing was charged. Please try again.</p>
-          )}
+          <p>
+            {status === "preview"
+              ? "Pre-orders aren't open yet. Nothing was charged."
+              : "That didn't go through, and nothing was charged. Please try again."}
+          </p>
           <button
             type="button"
             onClick={() => setClosed(status)}
@@ -256,10 +419,10 @@ export function ReserveNotice() {
 }
 
 /**
- * Phones: the $1 button stays within thumb reach once the page's own button has
+ * Phones: the pre-order button stays within thumb reach once the page's own button has
  * scrolled away. `after` is that button, `also` one further down. Hidden while either is in view.
  */
-export function ReserveBar({
+export function PreorderBar({
   after,
   also,
   force = false,
@@ -269,7 +432,7 @@ export function ReserveBar({
   /** Show regardless, for pages where the button is on screen but not usable yet. */
   force?: boolean;
 }) {
-  const { flag, panel, engraving } = useBuild();
+  const { flag, panel, qty, left, total } = useBuild();
   const [away, setOn] = useState(false);
   const [end, setEnd] = useState(false);
   const on = (away || force) && !end;
@@ -296,21 +459,15 @@ export function ReserveBar({
         on ? "translate-y-0" : "translate-y-full"
       }`}
     >
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span
-            aria-hidden
-            className="grid h-9 w-16 shrink-0 place-items-center rounded-md transition-colors"
-            style={{ backgroundColor: hexOf(panel) }}
-          >
-            <FlagShape color={hexOf(flag)} className={`h-4 w-11 ${flag === panel ? "opacity-70 brightness-150" : ""}`} />
-          </span>
+          <UnitChip panel={panel} flag={flag} className="w-16 max-[23rem]:hidden" />
           <span className="min-w-0 font-inter leading-tight">
-            <span className="block truncate text-[15px] font-medium text-black">{engraving.trim() || "Your V2"}</span>
-            <span className="block truncate text-[13px] text-zinc-600">Refundable</span>
+            <span className="block truncate text-[15px] font-medium text-black">{qty === 1 ? "Your V2" : `${V2_COUNT[qty]} V2s`}</span>
+            <span className="block truncate text-[13px] font-medium text-black">{left ?? V2_PREORDER.batch} left</span>
           </span>
         </div>
-        <ReserveButton className="shrink-0 px-5">Reserve for $1</ReserveButton>
+        <PreorderButton className="shrink-0 px-5">Pre-order for {dollars(total)}</PreorderButton>
       </div>
     </div>
   );

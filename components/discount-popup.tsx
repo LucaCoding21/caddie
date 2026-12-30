@@ -64,7 +64,7 @@ export default function DiscountPopup() {
     } catch {
       // Private mode / storage disabled — fail open, just show once per load.
     }
-    // V2 pages: these codes don't apply to a $1 reservation.
+    // V2 pages: these codes don't apply to a V2 pre-order.
     const onV2 = () => /^\/(v2|drafts)(\/|$)/.test(window.location.pathname);
     if (seen || onV2()) return;
 

@@ -31,7 +31,7 @@ export default async function Promos() {
             <Image src="/v2/tool-top.webp" alt="" width={2026} height={514} unoptimized loading="eager" className="mx-auto h-auto w-4/5" />
             <p className="mt-7 text-2xl font-semibold text-black">We&apos;re making a slimmer one.</p>
             <p className="mt-1.5 text-base text-zinc-600">V2 is easier to carry than the original.</p>
-            <p className="mt-5 inline-flex h-12 items-center rounded-[4px] bg-black px-6 text-base font-semibold text-white">Reserve your spot for $1</p>
+            <p className="mt-5 inline-flex h-12 items-center rounded-[4px] bg-black px-6 text-base font-semibold text-white">Pre-order for $39</p>
           </div>
         </div>
       </div>
@@ -51,7 +51,7 @@ export default async function Promos() {
             ))}
           </div>
           <div className="absolute inset-x-[80px] bottom-[76px] flex items-center justify-between">
-            <span className={`${CTA} bg-black text-white`}>Reserve for $1</span>
+            <span className={`${CTA} bg-black text-white`}>Pre-order for $39</span>
             <span className={`${NOTE} w-[250px] text-right leading-snug text-zinc-500`}>{V2_PREVIEW_NOTE}</span>
           </div>
         </div>
@@ -62,7 +62,7 @@ export default async function Promos() {
           <div className="absolute inset-x-[80px] bottom-[76px]">
             <p className="font-brand whitespace-nowrap text-[88px] font-bold leading-[1.08] tracking-[-0.01em]">You&apos;ll forget it&apos;s<br />in your pocket.</p>
             <div className="mt-[44px] flex items-center justify-between">
-              <span className={`${CTA} bg-white text-black`}>Reserve V2 for $1</span>
+              <span className={`${CTA} bg-white text-black`}>Pre-order for $39</span>
               <span className={`${NOTE} w-[250px] text-right leading-snug text-white/75`}>{V2_PREVIEW_NOTE}</span>
             </div>
           </div>
@@ -71,7 +71,7 @@ export default async function Promos() {
         <div data-ad="3-meet" className={`${AD} bg-[radial-gradient(90%_70%_at_50%_100%,#33405c_0%,#14171d_60%,#0c0d10_100%)] pt-[120px] text-center text-white`}>
           <p className="font-brand text-[168px] font-bold leading-none">Meet V2.</p>
           <p className="mx-auto mt-[44px] max-w-[820px] font-inter text-[46px] leading-[1.35] text-white/85">A slimmer Caddie Companion you&apos;ll barely notice in your pocket.</p>
-          <span className={`${CTA} mt-[64px] bg-white text-black`}>Reserve your spot for $1</span>
+          <span className={`${CTA} mt-[64px] bg-white text-black`}>Pre-order for $39</span>
           <Image src="/v2/tool-top.webp" alt="" width={2026} height={514} unoptimized loading="eager" className="absolute left-1/2 top-[820px] h-auto w-[1000px] max-w-none -translate-x-1/2" />
           <p className={`${NOTE} absolute inset-x-0 bottom-[70px] text-white/70`}>{V2_PREVIEW_NOTE}</p>
         </div>

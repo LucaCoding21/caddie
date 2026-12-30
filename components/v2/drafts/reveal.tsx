@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useBuild } from "@/components/v2/build";
 import type { Pose, ToolState, V2Engine } from "@/components/v2/engine";
-import { Engraving, PreviewNote, ReserveBar, ReserveButton, Swatches, V2Faq } from "@/components/v2/parts";
+import { Engraving, PreviewNote, PreorderBar, PreorderButton, Swatches, V2Faq } from "@/components/v2/parts";
 import V2Shell from "@/components/v2/shell";
 import Tool3D from "@/components/v2/tool-3d";
 import { V2_STEPS, V2_SWAPS, V2_TOOLS, type ToolId } from "@/lib/v2";
@@ -180,7 +180,7 @@ function Film() {
             <p className="font-inter text-lg leading-snug text-white/80">
               Caddie Companion V2. Eight golf tools in 3.74 inches.
             </p>
-            <ReserveButton variant="white" className="mt-5 hidden h-14 w-full text-lg sm:inline-flex" />
+            <PreorderButton variant="white" className="mt-5 hidden h-14 w-full text-lg sm:inline-flex" />
             <PreviewNote className="mt-3 text-white/65" />
           </div>
         </Beat>
@@ -242,11 +242,11 @@ function Film() {
           <p aria-live="polite" className="mt-2 hidden min-h-12 font-inter text-[15px] leading-snug text-white/75 sm:block">
             {detail ? detail.how : "Drag the tool to turn it. Tap a part to open it."}
           </p>
-          <ReserveButton innerRef={cta} variant="white" className="mt-4 h-14 w-full text-lg" />
+          <PreorderButton innerRef={cta} variant="white" className="mt-4 h-14 w-full text-lg" />
           <p className="mt-3 text-center font-inter text-[15px] text-white/70 sm:text-left">Refundable until you order. Design preview.</p>
         </Beat>
       </div>
-      <ReserveBar after={cta} force={phase > 0 && phase < 4} />
+      <PreorderBar after={cta} force={phase > 0 && phase < 4} />
     </section>
   );
 }
@@ -313,7 +313,7 @@ function After() {
             </li>
           ))}
         </ol>
-        <ReserveButton className="mt-12 h-14 w-full text-lg sm:w-auto sm:!px-10" />
+        <PreorderButton className="mt-12 h-14 w-full text-lg sm:w-auto sm:!px-10" />
         <V2Faq className="mt-24 sm:mt-36" />
       </section>
     </>

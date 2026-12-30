@@ -11,6 +11,9 @@ import { MobileMenu } from "@/components/mobile-menu";
  * the buy page). There the logo must stay dark from the top and there are no
  * [data-nav-dark] sections to track — so we pin pastHero on and skip the
  * scroll-driven colour flip, keeping only the hide-on-scroll-down behaviour.
+ *
+ * On the homepage the order pill never leaves: only the logo and links slide away
+ * as you read down. Phones get the same from OrderBar.
  */
 export default function SiteHeader({ solid = false }: { solid?: boolean }) {
   // Hero is full-viewport and dark; the logo is white to read against it.
@@ -81,8 +84,9 @@ export default function SiteHeader({ solid = false }: { solid?: boolean }) {
         // transform is applied ONLY in the hidden state: a transform on the
         // header would make the menu's fixed panel resolve against the header
         // box instead of the viewport — but the nav is never hidden while the
-        // menu is open (scroll is locked and the hamburger is offscreen).
-        showLogo ? "" : "-translate-y-full"
+        // menu is open (scroll is locked and the hamburger is offscreen). On a
+        // wide homepage the header stays and only its left side goes.
+        showLogo ? "" : solid ? "-translate-y-full" : "max-sm:-translate-y-full"
       }`}
     >
       {/* Mobile white bar, on its own layer rather than the header itself: a
@@ -97,9 +101,9 @@ export default function SiteHeader({ solid = false }: { solid?: boolean }) {
 
       {/* Left zone: logo (+ desktop nav links). */}
       <div
-        className={`pointer-events-auto flex items-center gap-3 transition-colors duration-300 sm:gap-6 ${
+        className={`pointer-events-auto flex items-center gap-3 transition-[color,translate] duration-300 sm:gap-6 ${
           pastHero && !overDark ? "text-zinc-900" : "text-white"
-        }`}
+        } ${showLogo || solid ? "" : "sm:-translate-y-24"}`}
       >
         <Link href="/" aria-label="Caddie Companion home" className="block">
           {/* Logo art is cobalt; over the dark hero / dark sections it's

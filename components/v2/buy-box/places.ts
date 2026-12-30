@@ -17,13 +17,13 @@ export const FLAGS = STOPS.map((s) => ({ x: (s.x * 21.72 + 1154) / 4040, y: (s.y
     `pos` keeps the action in frame when a crop isn't square. */
 export const USE: Record<ToolId, { src: string; alt: string; pos: string }> = {
   cleat: { src: "/v2/work-cleat.webp", alt: "V2's two steel pins turning a spike on a golf shoe in the back of a car", pos: "50% 50%" },
-  clip: { src: "/v2/work-clip.webp", alt: "V2 clipped to a leather belt", pos: "50% 60%" },
-  brush: { src: "/v2/work-brush.webp", alt: "V2's club brush scrubbing mud off a wedge on the grass", pos: "50% 40%" },
-  spike: { src: "/v2/work-spike.webp", alt: "The steel point on V2's brush cleaning out a wedge groove on a golf cart seat", pos: "50% 45%" },
-  divot: { src: "/v2/work-divot.webp", alt: "V2's divot fork fixing a ball mark on a green", pos: "50% 30%" },
+  clip: { src: "/v2/work-clip-bag.webp", alt: "V2 hanging from a golf bag by its open clip", pos: "75% 50%" },
+  brush: { src: "/v2/work-brush-towel.webp", alt: "V2's brush scrubbing mud off a wedge face", pos: "60% 45%" },
+  spike: { src: "/v2/work-spike-towel.webp", alt: "V2's steel point scraping dirt out of a wedge groove", pos: "60% 50%" },
+  divot: { src: "/v2/work-divot-hand.webp", alt: "V2's divot fork pushed into the green, closing up a ball mark", pos: "50% 60%" },
   marker: { src: "/v2/work-ball-marker.webp", alt: "V2's steel ball marker going down next to a ball, with V2 on the green below it", pos: "50% 0%" },
   opener: { src: "/v2/work-opener.webp", alt: "V2's bottle opener lifting the cap off a bottle on a picnic table", pos: "50% 45%" },
-  cigar: { src: "/v2/work-cigar.webp", alt: "V2's cutter around the end of a cigar resting on an ashtray", pos: "50% 45%" },
+  cigar: { src: "/v2/work-cigar-table.webp", alt: "V2's cigar cutter about to close on the end of a cigar", pos: "65% 50%" },
 };
 
 /** The moment you'd reach for each tool. Written on its photo, so it has to make sense alone. */

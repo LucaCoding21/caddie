@@ -189,6 +189,7 @@ export default function Promise() {
         </p>
         <Link
           ref={ctaRef}
+          data-order
           href="/select-color"
           className="mt-10 inline-flex items-center bg-accent px-7 py-3 font-inter text-base font-medium text-white transition-colors hover:bg-accent-hover"
         >

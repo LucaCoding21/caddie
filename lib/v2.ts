@@ -1,6 +1,6 @@
-// Caddie Companion V2: single source of truth for the pre-launch page. Every
-// draft reads tools, finishes, specs and answers from here, so the facts can't
-// drift between designs. V2 is still a design: sizes and weight are targets.
+// Caddie Companion V2: single source of truth for the pre-order page. Tools,
+// finishes, specs, prices and answers are all read from here, so the facts can't
+// drift between sections. V2 is still a design: sizes and weight are targets.
 
 export type V2Color = "Black" | "Blue" | "Green" | "Red";
 
@@ -114,6 +114,43 @@ export const V2_SWAPS: { id: SwapId; name: string; short: string; how: string }[
 
 export const V2_ENGRAVE_MAX = 12;
 
+/**
+ * The pre-order: one, two or four of the same Shopify variant, never discounted beyond the $39.
+ * The store's own "free over $50" rule makes shipping free from two up. Engraving is free on
+ * `pack`, the four, and an add-on of `engraveCents` a tool on one or two.
+ */
+export const V2_PREORDER = {
+  priceCents: 3900,
+  msrpCents: 6900,
+  pack: 4,
+  /** The first batch. The same number is the stock on the Shopify variant, so it can't oversell. */
+  batch: 327,
+  /** When we expect to ship. It's an estimate; the page always says so. */
+  ships: "March",
+  /** "Caddie Companion V2 Pre-order" in Shopify. Null answers 503 instead of taking money. */
+  variantId: "gid://shopify/ProductVariant/69194854007090" as string | null,
+  engraveCents: 500,
+  /** "Caddie Companion V2 Engraving" in Shopify, one per engraved tool. Its price there is what gets
+      charged, so change both. Null answers 503 the same way. */
+  engraveVariantId: "gid://shopify/ProductVariant/69195113496882" as string | null,
+};
+
+export const V2_SIZES = [1, 2, 4] as const;
+export type V2Qty = (typeof V2_SIZES)[number];
+export const V2_COUNT: Record<V2Qty, string> = { 1: "One", 2: "Two", 4: "Four" };
+/** One tool, as the visitor put it together. */
+export type V2Unit = { panel: V2Color; flag: V2Color; engraving: string };
+
+export const dollars = (cents: number) => `$${cents / 100}`;
+export const v2Total = (qty: V2Qty) => V2_PREORDER.priceCents * qty;
+/** What the same order comes to at the regular price. Shown crossed out. */
+export const v2Was = (qty: V2Qty) => V2_PREORDER.msrpCents * qty;
+/** How many engravings are paid for: every named tool, except in a pack of four, where they're free. */
+export const v2PaidEngravings = (units: { engraving: string }[]) =>
+  units.length === V2_PREORDER.pack ? 0 : units.filter((u) => u.engraving.trim()).length;
+/** Against the regular price. Shipping isn't counted, so it never says more than it should. */
+export const v2Saving = (qty: V2Qty) => (V2_PREORDER.msrpCents - V2_PREORDER.priceCents) * qty;
+
 export const V2_SPECS = {
   v1: { long: 5, tall: 1, thick: 1, weight: "12 oz", tools: 6 },
   v2: { long: 3.74, tall: 0.81, thick: 0.86, weight: "About 3 oz", tools: 8 },
@@ -139,16 +176,20 @@ export const V2_STEPS = [
 
 export const V2_FAQS = [
   {
-    q: "How much will V2 cost?",
-    a: "We'll email you the price before you order, and your spot gets you the launch price. Today it's just $1, plus tax in some places.",
+    q: "How much does V2 cost?",
+    a: `${dollars(V2_PREORDER.priceCents)} each when you pre-order. The regular price is ${dollars(V2_PREORDER.msrpCents)}. Shipping is free on two or four, and added at checkout on one.`,
   },
   {
-    q: "How do I get my $1 back?",
-    a: "Email info@caddiecompanion.com any time before you order, and we'll send it back.",
+    q: "When will it ship?",
+    a: `We expect to ship in ${V2_PREORDER.ships}. If that changes, we'll email you the new date, and you can wait or get your money back.`,
   },
   {
-    q: "When will V2 ship?",
-    a: "We haven't set the date yet. If you've reserved, you'll get it before anyone else, along with the final price.",
+    q: "Can I get a refund?",
+    a: "Yes. You pay when you pre-order, and you can get all of it back any time before it ships, engraved or not. Just email info@caddiecompanion.com.",
+  },
+  {
+    q: "Can I get mine engraved?",
+    a: `Yes. We'll engrave a name or initials on the flag, up to ${V2_ENGRAVE_MAX} letters. It's ${dollars(V2_PREORDER.engraveCents)} each, and free when you order four. If you order more than one, they can all be different.`,
   },
   {
     q: "Does V2 replace the original?",

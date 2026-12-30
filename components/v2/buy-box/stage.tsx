@@ -11,10 +11,10 @@ import Tool3D from "@/components/v2/tool-3d";
 import type { ActionId } from "@/lib/v2";
 
 export const PHOTOS = [
-  { src: "/v2/work-divot.webp", alt: "V2's divot fork fixing a ball mark on a green", pos: "50% 30%" },
-  { src: "/v2/work-brush.webp", alt: "V2's club brush scrubbing mud off a wedge on the grass", pos: "50% 40%" },
+  { src: "/v2/work-divot-hand.webp", alt: "V2's divot fork pushed into the green, closing up a ball mark", pos: "50% 60%" },
+  { src: "/v2/work-brush-towel.webp", alt: "V2's brush scrubbing mud off a wedge face", pos: "60% 45%" },
   { src: "/v2/photo-pocket.webp", alt: "V2 sliding into a trouser pocket", pos: "40% 50%" },
-  { src: "/v2/work-clip.webp", alt: "V2 clipped to a leather belt", pos: "50% 60%" },
+  { src: "/v2/work-clip-bag.webp", alt: "V2 hanging from a golf bag by its open clip", pos: "75% 50%" },
   { src: "/v2/photo-green.webp", alt: "V2 folded on a putting green beside a ball", pos: "60% 50%" },
 ];
 
@@ -98,7 +98,7 @@ export default function Stage() {
         ))}
       </div>
       <div className="min-w-0 flex-1 overflow-hidden bg-[#f7f8f8] max-[40rem]:-mx-5 min-[40rem]:rounded-xl">
-        <div ref={box} className="relative aspect-[10/9.6] min-[40rem]:aspect-[10/7] sm:aspect-auto sm:h-[min(50rem,calc(100vh-13rem))] sm:min-h-[27rem]">
+        <div ref={box} className="relative aspect-[10/9.6] min-[40rem]:aspect-[10/7] sm:aspect-auto sm:h-[min(46rem,calc(100vh-8rem))] sm:min-h-[27rem]">
           <Tool3D
             poster="/v2/poster-spine.webp"
             // Stays put until the model has faded in over it, so the tool never dims.

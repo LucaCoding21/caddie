@@ -5,7 +5,7 @@ import { trackMetaCustom } from "@/lib/meta-pixel";
 
 type State = "idle" | "sending" | "done" | "invalid" | "failed";
 
-/** For people who like V2 but won't put $1 down yet. Kept quieter than the $1 button. */
+/** For people who like V2 but won't pre-order. Kept quieter than the pre-order button. */
 export function NotifyMe({ className = "" }: { className?: string }) {
   const id = useId();
   const [state, setState] = useState<State>("idle");

@@ -42,6 +42,7 @@ export default function HeroCopy() {
             the order action, so this is hidden at sm+. */}
         <div className="hero-rise hero-rise-cta mt-6 sm:hidden">
           <Link
+            data-order
             href="/select-color"
             className="mx-auto flex w-full max-w-[26rem] flex-col items-center gap-0.5 rounded-xl bg-accent px-5 py-3 text-white shadow-[0_4px_14px_-6px_rgba(0,0,0,0.18)] transition-colors active:bg-accent-hover"
           >

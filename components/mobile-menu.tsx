@@ -23,7 +23,7 @@ const ITEMS = [
  *
  * `light` mirrors the header logo's color logic: white over the dark hero and
  * [data-nav-dark] sections, dark over light ones. `cta` swaps the buy link for
- * another action (the V2 page reserves instead of ordering).
+ * another action (the V2 page takes pre-orders).
  */
 export function MobileMenu({ light, cta }: { light: boolean; cta?: ReactNode }) {
   const [open, setOpen] = useState(false);

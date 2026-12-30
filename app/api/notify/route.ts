@@ -29,7 +29,7 @@ export async function POST(req: Request) {
       to: TO,
       replyTo: email,
       subject: `V2 waitlist: ${email}`,
-      text: `${email} asked for one email when V2 is ready. They have not paid the $1.`,
+      text: `${email} asked for one email when V2 is ready. They have not pre-ordered.`,
     });
     if (error) throw error;
   } catch (err) {

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { useBuild } from "@/components/v2/build";
-import { Engraving, PreviewNote, ReserveBar, ReserveButton, Swatches, V2Faq } from "@/components/v2/parts";
+import { Engraving, PreviewNote, PreorderBar, PreorderButton, Swatches, V2Faq } from "@/components/v2/parts";
 import V2Shell from "@/components/v2/shell";
 import Tool3D from "@/components/v2/tool-3d";
 import { TrueScale } from "@/components/v2/true-scale";
@@ -151,15 +151,15 @@ function Hero() {
                 <span className="whitespace-nowrap text-2xl font-medium tabular-nums">Total $1</span>
                 <span className="block text-[15px] text-zinc-600 sm:text-[13px]">Refundable</span>
               </p>
-              <ReserveButton innerRef={cta} className="h-14 w-full whitespace-nowrap !px-5 text-lg sm:h-12 sm:w-auto sm:flex-1 sm:!px-3 sm:text-base">
+              <PreorderButton innerRef={cta} className="h-14 w-full whitespace-nowrap !px-5 text-lg sm:h-12 sm:w-auto sm:flex-1 sm:!px-3 sm:text-base">
                 Reserve {engraving.trim() ? "this one" : "yours"} for $1
-              </ReserveButton>
+              </PreorderButton>
             </div>
           </div>
         </div>
         <PreviewNote className="hidden pt-4 text-center text-white/85 sm:block" />
       </div>
-      <ReserveBar after={cta} />
+      <PreorderBar after={cta} />
     </section>
   );
 }
@@ -276,7 +276,7 @@ function SignOff() {
           {flag} flag, {panel.toLowerCase()} panels{engraving.trim() ? `, engraved “${engraving.trim()}”` : ""}. $1 holds it, and
           you can have the $1 back until you order.
         </p>
-        <ReserveButton variant="white" className="mt-8 h-14 !px-8 text-lg" />
+        <PreorderButton variant="white" className="mt-8 h-14 !px-8 text-lg" />
       </div>
     </section>
   );

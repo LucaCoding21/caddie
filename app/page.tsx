@@ -1,4 +1,5 @@
 import SiteHeader from "@/components/site-header";
+import OrderBar from "@/components/order-bar";
 import Hero from "@/components/hero";
 import Promise from "@/components/promise";
 import Anatomy from "@/components/anatomy";
@@ -18,6 +19,7 @@ export default function Home() {
       <ProductSchema includeReviews />
       <FaqSchema />
       <SiteHeader />
+      <OrderBar />
       {/* Opaque layer that scrolls over the fixed footer. The bottom margin
           reserves scroll space exactly the footer's height, so the footer is
           revealed as the last section scrolls up. */}

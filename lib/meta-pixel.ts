@@ -26,8 +26,8 @@ export function trackMetaEvent(event: string, params?: MetaEventParams) {
   window.fbq("track", event, params);
 }
 
-/** V2 interest. Custom names, so Meta never counts a $1 reservation as a $39 checkout. */
-export function trackMetaCustom(event: "ReserveV2" | "NotifyV2", params?: MetaEventParams) {
+/** V2 interest that isn't a purchase. A V2 pre-order is a real one, so it uses InitiateCheckout. */
+export function trackMetaCustom(event: "NotifyV2", params?: MetaEventParams) {
   if (typeof window === "undefined" || typeof window.fbq !== "function") return;
   window.fbq("trackCustom", event, params);
 }

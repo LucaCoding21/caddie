@@ -76,20 +76,3 @@ export function useScrollMotion(scope: RefObject<HTMLElement | null>, key: unkno
     { scope, dependencies: [key], revertOnUpdate: true },
   );
 }
-
-/** Every [data-word] inside darkens in turn as the text scrolls up the screen. */
-export function useLightUp(scope: RefObject<HTMLElement | null>, key: string) {
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add(CALM, () => {
-        gsap.fromTo(
-          "[data-word]",
-          { color: "#c6c6cb" },
-          { color: "#000000", ease: "none", stagger: 0.1, duration: 0.4, scrollTrigger: { trigger: scope.current, start: "top 82%", end: "bottom 62%", scrub: 0.3 } },
-        );
-      });
-    },
-    { scope, dependencies: [key], revertOnUpdate: true },
-  );
-}

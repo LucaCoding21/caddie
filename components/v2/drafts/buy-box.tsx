@@ -4,22 +4,20 @@ import Image from "next/image";
 import { useRef } from "react";
 import { useBuild } from "@/components/v2/build";
 import { Compare } from "@/components/v2/buy-box/compare";
-import { WhyDollar } from "@/components/v2/buy-box/dollar";
 import { FromAbove, TwoByFour } from "@/components/v2/buy-box/eight";
 import { useScrollMotion } from "@/components/v2/buy-box/motion";
+import { HowPreorder } from "@/components/v2/buy-box/preorder";
 import Stage from "@/components/v2/buy-box/stage";
 import { NotifyMe } from "@/components/v2/notify";
-import { EngravingField, ReserveBar, ReserveButton, Swatches, V2Faq } from "@/components/v2/parts";
+import { EngravingField, PreorderBar, PreorderButton, Quantity, Saving, SpotsLeft, Swatches, V2Faq, WhichOne } from "@/components/v2/parts";
 import V2Shell from "@/components/v2/shell";
-import { type ActionId } from "@/lib/v2";
+import { dollars, V2_PREORDER, type ActionId } from "@/lib/v2";
 
-/** What sits under the button: what the $1 does, then what if you change your mind. */
-const PROMISES = ["Saves your spot and the launch price", "Get your $1 back any time before you order"];
-
-/** The V2 page. `draft` adds the links between drafts at the bottom. */
-export default function BuyBox({ draft = false }: { draft?: boolean }) {
+/** The V2 page. `draft` adds the links between drafts at the bottom, `left` is what remains of
+    the first batch. */
+export default function BuyBox({ draft = false, left = null }: { draft?: boolean; left?: number | null }) {
   return (
-    <V2Shell draft={draft ? "buy-box" : undefined}>
+    <V2Shell draft={draft ? "buy-box" : undefined} left={left}>
       <Page />
     </V2Shell>
   );
@@ -32,14 +30,14 @@ function Page() {
   const places = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const { setAction } = useBuild();
-  const dollarAt = useRef<HTMLElement>(null);
+  const orderAt = useRef<HTMLElement>(null);
   const grass = useRef<HTMLElement>(null);
   const faq = useRef<HTMLElement>(null);
 
   useScrollMotion(places);
   useScrollMotion(list);
   useScrollMotion(grass);
-  useScrollMotion(dollarAt);
+  useScrollMotion(orderAt);
   useScrollMotion(faq);
 
   const open = (a: ActionId) => {
@@ -49,49 +47,48 @@ function Page() {
 
   return (
     <>
-      {/* Fills the first screen, so the map below never peeks in. On a wide screen the words
-          sit centred beside the picture, and both between the menu and the fold. */}
-      <section className="mx-auto grid min-h-svh max-w-[1440px] max-sm:content-start grid-cols-[minmax(0,1fr)] gap-x-14 px-5 pt-20 min-[40rem]:min-h-0 min-[40rem]:px-10 min-[40rem]:pt-24 sm:min-h-svh sm:grid-cols-[minmax(0,1.6fr)_minmax(21rem,1fr)] sm:grid-rows-[1fr_auto_auto_1fr] sm:px-8 sm:pb-8 sm:pt-24">
-        <div className="pb-6 sm:col-start-2 sm:row-start-2 sm:pb-0">
+      {/* Fills the first screen, so the map below never peeks in. On a wide screen the picture and
+          the title start on the same line, a little lower on a tall screen, and the picture stays
+          put while the order scrolls by. */}
+      <section className="mx-auto grid min-h-svh max-w-[1440px] max-sm:content-start grid-cols-[minmax(0,1fr)] gap-x-14 px-5 pt-20 min-[40rem]:min-h-0 min-[40rem]:px-10 min-[40rem]:pt-24 sm:min-h-svh sm:grid-cols-[minmax(0,1.6fr)_minmax(21rem,1fr)] sm:grid-rows-[auto_auto_1fr] sm:px-8 sm:pb-8 sm:pt-[max(5.5rem,calc(50vh-23rem))]">
+        <div className="pb-6 sm:col-start-2 sm:row-start-1 sm:pb-0">
           <h1 className="font-brand text-[1.8rem] min-[40rem]:text-[2.25rem] font-semibold leading-[1.05] tracking-tight text-black sm:text-[clamp(1.9rem,2.7vw,2.75rem)]">
             Caddie Companion V2
           </h1>
-          <p className="mt-2.5 text-balance font-inter text-[17px] min-[40rem]:whitespace-nowrap min-[40rem]:text-[min(17px,calc(2.5vw-2.2px))] sm:whitespace-normal sm:text-[17px] leading-normal text-zinc-600 sm:mt-3">
+          <p className="mt-2.5 text-balance font-inter text-[17px] min-[40rem]:whitespace-nowrap min-[40rem]:text-[min(17px,calc(2.5vw-2.2px))] sm:whitespace-normal sm:text-[17px] leading-normal text-zinc-600 sm:mt-2.5">
             We made the original slimmer, so you can forget it&apos;s in your pocket until you need it.
           </p>
         </div>
 
-        <div ref={stage} className="sm:col-start-1 sm:row-span-4 sm:row-start-1 sm:self-center">
+        <div ref={stage} className="sm:sticky sm:top-22 sm:col-start-1 sm:row-span-3 sm:row-start-1 sm:self-start">
           <Stage />
         </div>
 
-        <div className="pt-8 sm:col-start-2 sm:row-start-3 sm:pt-11">
-          <div className="grid grid-cols-2 gap-y-4 sm:flex sm:flex-wrap sm:gap-x-14">
+        {/* Everything down to the button has to fit a laptop screen, whichever pack is picked. */}
+        <div className="@container pt-8 sm:col-start-2 sm:row-start-2 sm:pt-5 sm:[@media(max-height:42rem)]:pt-3">
+          <p className="mb-4 flex items-baseline gap-2.5 font-inter sm:mb-3.5">
+            <span className="text-2xl font-semibold tabular-nums text-black">{dollars(V2_PREORDER.priceCents)}</span>
+            <s className="text-[17px] tabular-nums text-zinc-500">
+              <span className="sr-only">Was </span>{dollars(V2_PREORDER.msrpCents)}
+            </s>
+            <span className="text-[17px] font-medium text-[#1b7a3d]">{Math.floor((1 - V2_PREORDER.priceCents / V2_PREORDER.msrpCents) * 100)}% off</span>
+          </p>
+          <Quantity />
+          <WhichOne className="mt-4 sm:mt-2.5" />
+          <div className="mt-5 grid grid-cols-2 @min-[27.5rem]:grid-cols-[auto_auto_minmax(0,1fr)] @min-[27.5rem]:gap-x-6 sm:mt-4">
             <Swatches part="flag" small />
             <Swatches part="panel" small />
+            <EngravingField className="col-span-2 mt-4 sm:mt-2.5 @min-[27.5rem]:col-span-1 @min-[27.5rem]:mt-0" />
           </div>
-          <EngravingField className="mt-5 min-[40rem]:mt-7 sm:mt-5" />
 
-          <ReserveButton innerRef={cta} className="mt-8 h-14 w-full text-lg" />
-          <ul className="mt-6 grid gap-2.5 font-inter sm:mt-5 text-[15px] leading-snug text-zinc-600">
-            {PROMISES.map((t) => (
-              <li key={t} className="flex gap-2.5">
-                <svg viewBox="0 0 16 16" aria-hidden className="mt-[3px] h-4 w-4 shrink-0 fill-none stroke-zinc-500 stroke-[1.5] [stroke-linecap:round] [stroke-linejoin:round]"><path d="M3 8.5 6.5 12 13 4.5" /></svg>
-                <span className="text-balance">{t}</span>
-              </li>
-            ))}
-          </ul>
-          <a
-            href="#reserve"
-            onClick={(e) => {
-              e.preventDefault();
-              const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-              document.getElementById("reserve")?.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
-            }}
-            className="mt-2 inline-flex min-h-11 touch-manipulation items-center font-inter text-[15px] font-medium text-black underline decoration-zinc-400 underline-offset-4 transition-colors hover:decoration-black"
-          >
-            Why $1?
-          </a>
+          <SpotsLeft className="mt-5 sm:mt-4 sm:[@media(max-height:42rem)]:mt-2.5" />
+          <PreorderButton innerRef={cta} className="mt-3 h-14 w-full text-lg sm:[@media(max-height:42rem)]:mt-2" />
+          <Saving className="mt-3.5" />
+          {/* When it comes, then what if you change your mind. */}
+          <div className="mt-3.5 flex flex-col gap-x-4 gap-y-1.5 rounded-lg bg-zinc-100 px-3.5 py-3 font-inter text-[15px] leading-snug text-black min-[26rem]:flex-row min-[26rem]:justify-between min-[26rem]:text-sm">
+            <span>Expected to ship in {V2_PREORDER.ships}</span>
+            <a href="#preorder" className="underline decoration-zinc-400 underline-offset-4 hover:decoration-black">Full refund until it ships</a>
+          </div>
         </div>
       </section>
 
@@ -119,11 +116,11 @@ function Page() {
         </div>
       </section>
 
-      {/* The $1. It overlaps the turf, so grass shows behind its rounded corners. The clip
+      {/* The pre-order. It overlaps the turf, so grass shows behind its rounded corners. The clip
           keeps its shadow to the top edge. */}
-      <section ref={dollarAt} data-cover className="relative z-10 -mt-8 bg-white shadow-[0_-4px_24px_rgba(0,0,0,.06)] [clip-path:inset(-48px_0_0_0)]">
+      <section ref={orderAt} data-cover className="relative z-10 -mt-8 bg-white shadow-[0_-4px_24px_rgba(0,0,0,.06)] [clip-path:inset(-48px_0_0_0)]">
         <div className="mx-auto max-w-[1480px] px-4 pb-14 pt-20 min-[40rem]:px-10 min-[40rem]:pt-28 sm:px-5 sm:pb-28 sm:pt-48">
-          <WhyDollar button={ticket} />
+          <HowPreorder button={ticket} />
         </div>
       </section>
 
@@ -134,7 +131,7 @@ function Page() {
         </div>
         <NotifyMe className="mt-14 sm:mt-0 sm:max-w-[25rem] sm:self-end" />
       </section>
-      <ReserveBar after={cta} also={ticket} />
+      <PreorderBar after={cta} also={ticket} />
     </>
   );
 }
