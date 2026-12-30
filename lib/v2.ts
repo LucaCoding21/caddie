@@ -135,11 +135,11 @@ export const V2_PREORDER = {
   /** "Caddie Companion V2 Engraving" in Shopify, one per engraved tool. Its price there is what gets
       charged, so change both. Null answers 503 the same way. */
   engraveVariantId: "gid://shopify/ProductVariant/69195113496882" as string | null,
-  /** One spare brush head. It isn't in Shopify yet: until `spareVariantId`
-      is set, an order that pays for spares answers 503 and charges nothing. */
+  /** One spare brush head: "Caddie Companion V2 Spare Brush Head" in Shopify. Its price there is what
+      gets charged, so change both. Null answers 503 the same way. */
   spareCents: 500,
   spareMax: 9,
-  spareVariantId: null as string | null,
+  spareVariantId: "gid://shopify/ProductVariant/69205162623282" as string | null,
 };
 
 export const V2_SIZES = [1, 2, 4] as const;
