@@ -94,7 +94,7 @@ export default function SiteFooter() {
           ))}
         </nav>
         <p className="font-inter text-xs text-black">
-          © 2026 Caddie Companion. Designed for the walk from tee to green.
+          © 2027 Caddie Companion. Designed for the walk from tee to green.
         </p>
       </div>
     </footer>
